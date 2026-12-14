@@ -46,7 +46,7 @@ A experiência detalhada está em [docs/EXPERIENCE_BLUEPRINT.md](docs/EXPERIENCE
 
 ## Estado do repositório
 
-Fundação documental concluída e primeiro protótipo web responsivo em implementação na branch `feat/folego-web-mvp`.
+Fundação documental concluída e primeiro protótipo web responsivo integrado à `main` e publicado no projeto Vercel `folego`.
 
 
 ## Dados de referência
