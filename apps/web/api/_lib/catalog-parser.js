@@ -200,8 +200,10 @@ function htmlToLines(html) {
 }
 
 function parseRegulationHtml(html) {
-  const start = html.indexOf("ANEXO I");
-  const end = html.indexOf("ANEXO II", start + 1);
+  const upper = html.toLocaleUpperCase("pt-BR");
+  const marker = upper.indexOf("PARÂMETROS E COMPOSTOS PRESENTES NAS CORRENTES PRIMÁRIAS");
+  const start = marker >= 0 ? upper.lastIndexOf("ANEXO I", marker) : -1;
+  const end = marker >= 0 ? upper.indexOf("ANEXO II", marker) : -1;
   if (start < 0 || end < 0) throw new Error("Não foi possível localizar o Anexo I da RDC 896/2024.");
   const lines = htmlToLines(html.slice(start, end));
   let section = "Corrente primária";
