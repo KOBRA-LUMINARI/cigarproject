@@ -15,13 +15,13 @@ export function sha256(bytes) {
 
 export function parsePortugueseDate(text, fallback) {
   const upper = String(text).toLocaleUpperCase("pt-BR");
-  const numeric = upper.match(/ATUALIZADA\\s+EM\\s+(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);
-  if (numeric) return `${numeric[3]}-${numeric[2].padStart(2, "0")}-${numeric[1].padStart(2, "0")}`;
-  const match = upper.match(/ATUALIZADA\\s+EM\\s+(\\d{1,2})\\s+DE\\s+([A-ZÇÃ]+)\\s+DE\\s+(\\d{4})/);
+  const numeric = upper.match(/ATUALIZADA\s+EM\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (numeric) return numeric[3] + "-" + numeric[2].padStart(2, "0") + "-" + numeric[1].padStart(2, "0");
+  const match = upper.match(/ATUALIZADA\s+EM\s+(\d{1,2})\s+DE\s+([A-ZÇÃ]+)\s+DE\s+(\d{4})/);
   if (!match) return fallback || null;
   const month = MONTHS[match[2]];
   if (!month) return fallback || null;
-  return `${match[3]}-${month}-${String(match[1]).padStart(2, "0")}`;
+  return match[3] + "-" + month + "-" + String(match[1]).padStart(2, "0");
 }
 
 export async function extractPdfLines(bytes) {
