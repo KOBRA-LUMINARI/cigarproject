@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState} from "react";
 import {featuredSubstances} from "../data/substances";
+import AnvisaCatalogExplorer from "./AnvisaCatalogExplorer";
 import {parseCsv,rowsToObjects} from "../lib/csv";
 type RecordItem={source_id:string;name_as_published:string;fda_hphc_classification:string;chemical_family_navigation_category:string;display_tier:string};
 const translations:Record<string,string>={"Carcinogen":"Carcinógeno","Respiratory Toxicant":"Tóxico respiratório","Cardiovascular Toxicant":"Tóxico cardiovascular","Reproductive or Developmental Toxicant":"Tóxico reprodutivo ou do desenvolvimento","Addictive":"Potencial de dependência","Poisonous Chemical":"Substância venenosa","Banned in food":"Proibido em alimentos"};
@@ -9,7 +10,7 @@ export default function SubstanceExplorer(){
  const categories=useMemo(()=>["Todas",...Array.from(new Set(records.map(x=>x.chemical_family_navigation_category))).sort()], [records]);
  const filtered=useMemo(()=>records.filter(x=>(!query||[x.name_as_published,x.fda_hphc_classification,x.chemical_family_navigation_category,x.source_id].join(" ").toLowerCase().includes(query.toLowerCase()))&&(category==="Todas"||x.chemical_family_navigation_category===category)),[records,query,category]);
  const selectedRecord=records.find(x=>x.source_id===selected);
- return <div className="substance-explorer">
+ return <div className="substance-explorer"><AnvisaCatalogExplorer/>
   <div className="featured-substances">{featuredSubstances.map((s,i)=><article className="substance-card" key={s.id}><div className="substance-card-top"><span className="substance-index">{String(i+1).padStart(2,"0")}</span><span className="substance-type">{s.group}</span></div><h3>{s.name}</h3><p className="substance-description">{s.description}</p><p>{s.whyItMatters}</p><div className="evidence-note"><span className="evidence-pip"/>{s.evidence}</div><p className="substance-caution">{s.note}</p></article>)}</div>
   <section className="library-panel"><div className="library-heading"><div><span className="eyebrow">BIBLIOTECA AVANÇADA</span><h3>Explore os constituintes de referência</h3><p>Uma base regulatória internacional para pesquisa. Não é a composição confirmada de cada marca.</p></div><div className="library-count"><strong>{records.length||"—"}</strong><span>registros</span></div></div>
    <button className="button button-dark" onClick={()=>setOpen(v=>!v)}>{open?"Recolher biblioteca":"Abrir biblioteca completa"} <span>{open?"−":"+"}</span></button>
