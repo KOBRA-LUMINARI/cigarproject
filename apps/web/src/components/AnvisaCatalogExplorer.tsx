@@ -1,12 +1,12 @@
 import {useEffect,useState} from "react";
 
 type Source={source_key:string;label:string;source_updated_at:string|null;last_published_at:string|null;current_version:number;current_record_count:number};
-type RecordItem={recordKey:string;recordType:string;name:string;casNumber?:string|null;unit?:string|null;section?:string|null;sourceNote?:string|null};
+type RecordItem={recordKey:string;recordType:string;name:string;casNumber?:string|null;unit?:string|null;section?:string|null;sourceNote?:string|null;excerpt?:string|null};
 type ResponseData={sources:Source[];records:RecordItem[];pagination:{total:number;limit:number;offset:number;hasMore:boolean};notice:string};
 
 const SOURCE_OPTIONS=[
  {key:"anvisa_additives",label:"Aditivos no Solicita",description:"Nomenclaturas de aditivos incluídas no sistema de peticionamento da ANVISA."},
- {key:"anvisa_rdc896",label:"Parâmetros da RDC 896",description:"Parâmetros e compostos que a norma estabelece para análise do tabaco e das correntes de fumaça."}
+ {key:"anvisa_rdc896",label:"Parâmetros da RDC 896",description:"Parâmetros e compostos que a norma estabelece para análise do tabaco e das correntes de fumaça."},\n {key:"anvisa_additive_regulation",label:"Regras para aditivos",description:"Contexto regulatório da ANVISA sobre restrições, exceções e decisões judiciais relacionadas a aditivos em produtos fumígenos."}
 ];
 
 function dateLabel(value:string|null|undefined){
@@ -75,12 +75,12 @@ export default function AnvisaCatalogExplorer(){
   {!loading&&!error&&records.length>0&&<div className="anvisa-records">
    {records.map(record=><article className="anvisa-record" key={record.recordKey}>
     <strong>{record.name}</strong>
-    <span>{record.casNumber?"CAS "+record.casNumber:[record.section,record.unit].filter(Boolean).join(" · ")||"Referência regulatória"}</span>
-    <small>{source==="anvisa_additives"?"Listada no sistema Solicita":"Parâmetro do Anexo I — RDC 896/2024"}</small>
+    <span>{record.excerpt|| (record.casNumber?"CAS "+record.casNumber:[record.section,record.unit].filter(Boolean).join(" · ")||"Referência regulatória")}</span>
+    <small>{source==="anvisa_additives"?"Listada no sistema Solicita":source==="anvisa_rdc896"?"Parâmetro do Anexo I — RDC 896/2024":"Contexto regulatório oficial"}</small>
    </article>)}
   </div>}
   {!loading&&records.length>0&&<div className="anvisa-more">{offset<total&&<button type="button" onClick={()=>void load(offset,true,query)}>Carregar mais registros</button>}</div>}
-  <div className="anvisa-disclaimer"><span>ⓘ</span><div><strong>Como interpretar</strong> {source==="anvisa_additives"?"Esta relação indica nomes de aditivos no sistema de peticionamento. Não é uma lista de ingredientes confirmados por marca nem uma lista de substâncias seguras.":"A RDC define quais parâmetros devem ser declarados e analisados conforme o tipo de produto. Esta tela não contém resultados laboratoriais de marcas específicas."} A fonte e a data de atualização acompanham cada versão publicada.</div></div>
+  <div className="anvisa-disclaimer"><span>ⓘ</span><div><strong>Como interpretar</strong> {source==="anvisa_additives"?"Esta relação indica nomes incluídos no sistema de peticionamento. Não confirma uso, concentração ou segurança em qualquer marca.":source==="anvisa_rdc896"?"A RDC define parâmetros de declaração e análise conforme o produto. Esta tela não contém resultados laboratoriais de marcas específicas.":"A página regulatória descreve restrições, exceções e contexto jurídico. A situação de cada produto pode depender de normas e decisões específicas."} A fonte e a data de atualização acompanham cada versão publicada.</div></div>
  </section>;
 }
 
