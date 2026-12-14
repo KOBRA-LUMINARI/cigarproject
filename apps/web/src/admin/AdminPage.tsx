@@ -171,7 +171,7 @@ export default function AdminPage({onExit}:{onExit:()=>void}){
      {pending.map(run=><article className="admin-pending-card" key={run.id}>
       <div className="admin-pending-head"><div><strong>{run.source_label}</strong><small>Importada em {dateLabel(run.fetched_at)} · Documento de {dateLabel(run.source_updated_at)}</small></div><span className="admin-status-pill">REVISÃO PENDENTE</span></div>
       <div className="admin-diff"><span><b>+{count(run.diff?.added)}</b> novos</span><span><b>{count(run.diff?.changed)}</b> alterados</span><span><b>−{count(run.diff?.removed)}</b> removidos</span><span><b>{count(run.diff?.unchanged)}</b> sem alteração</span></div>
-      {run.diff?.samples?.added?.length>0&&<p className="admin-review-sample">Novos exemplos: {run.diff.samples.added.slice(0,4).map(item=>item.name).join(" · ")}</p>}
+      {(run.diff?.samples?.added??[]).length>0&&<p className="admin-review-sample">Novos exemplos: {(run.diff?.samples?.added??[]).slice(0,4).map(item=>item.name).join(" · ")}</p>}
       <div className="admin-pending-actions"><button className="admin-button" onClick={()=>publish(run.id)} disabled={Boolean(busy)}>Publicar versão</button><button className="admin-button admin-button-quiet" onClick={()=>reject(run.id)} disabled={Boolean(busy)}>Descartar prévia</button></div>
      </article>)}
     </div>}
