@@ -237,6 +237,21 @@ function parseRegulationHtml(html) {
   return records;
 }
 
+function parseRegulatoryContext(html) {
+  const lines = htmlToLines(html);
+  const headings = lines.filter((line) => /RDC\\s*n[ºo]?\\s*14\\/2012|RDC\\s*n[ºo]?\\s*304\\/2019|aditivos|proibi|exceç|liminar|decisão|STF/i.test(line)).slice(0, 40);
+  const excerpt = headings.join(" ").replace(/\\s+/g, " ").slice(0, 7000);
+  if (!excerpt || excerpt.length < 100) throw new Error("Não foi possível extrair o contexto regulatório da página oficial de aditivos.");
+  return [{
+    recordKey: "anvisa:additive-regulation:context",
+    recordType: "regulatory_context",
+    name: "Regulamentação de aditivos em produtos fumígenos",
+    status: "official_regulatory_context",
+    excerpt,
+    sourceNote: "Resumo de contexto extraído da página regulatória da ANVISA. Não é uma lista automática de substâncias proibidas ou permitidas. A situação de cada produto pode depender de exceções normativas e decisões judiciais."
+  }];
+}
+
 export async function parseSourceDocument(sourceKind, bytes, sourceKey, fallbackDate) {
   if (sourceKind === "regulation_html") {
     const html = Buffer.from(bytes).toString("utf8");
