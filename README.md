@@ -47,3 +47,10 @@ A experiência detalhada está em [docs/EXPERIENCE_BLUEPRINT.md](docs/EXPERIENCE
 ## Estado do repositório
 
 Fundação documental em andamento. A implementação funcional ainda não foi iniciada.
+
+
+## Dados de referência
+
+- [FDA HPHC — 111 constituintes de referência](data/reference/fda_hphc_reference.csv)
+- [Mapeamento provisório por categoria e nível de apresentação](data/reference/fda_hphc_category_map.csv)
+- [Escopo e limitações dos dados](data/reference/README.md)
