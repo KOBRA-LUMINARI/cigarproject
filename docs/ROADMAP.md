@@ -85,3 +85,15 @@ Nenhum módulo científico está pronto apenas porque a interface funciona. É n
 - [x] Criar projeto Vercel `folego` e publicar deployment de revisão protegido.
 - [ ] Testar instalação em Android e iOS.
 - [ ] Validar experiência com usuários antes de iniciar o app nativo.
+
+
+## Fase 9 — Catálogo ANVISA e painel administrativo
+- [x] Registrar quatro fontes oficiais brasileiras com datas e escopo separados.
+- [x] Criar banco Neon em São Paulo e branches isoladas Production/Preview.
+- [x] Criar autenticação administrativa com sessão assinada, hash de senha e rate limit.
+- [x] Criar pipeline de importação com SHA-256, parser PDF/HTML, prévia e diff.
+- [x] Criar publicação manual versionada e trilha de auditoria.
+- [x] Criar explorador público para referências regulatórias não relacionadas a marcas.
+- [ ] Validar o parser contra os quatro documentos atuais no Preview.
+- [ ] Revisar qualidade dos registros e exceções com especialista.
+- [ ] Publicar a primeira versão validada em Production.
