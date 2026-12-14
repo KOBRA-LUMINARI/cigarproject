@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     const sql = getDb();
     const sources = await sql`
       SELECT s.source_key, s.label, s.authority, s.source_kind, s.source_page_url,
-        s.source_updated_at, s.last_checked_at, s.last_published_at,
+        s.source_updated_at, s.latest_detected_at, s.last_checked_at, s.last_published_at,
         s.current_version, s.current_record_count, s.public_visible,
         (SELECT count(*)::int FROM catalog_import_runs r WHERE r.source_key=s.source_key AND r.status='pending_review') AS pending_review_count
       FROM catalog_sources s WHERE s.active=true ORDER BY s.source_key
