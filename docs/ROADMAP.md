@@ -71,3 +71,17 @@
 ## Definição de pronto
 
 Nenhum módulo científico está pronto apenas porque a interface funciona. É necessário ter dados rastreáveis, regras explícitas, testes de integridade, revisão adequada e linguagem compreensível. O produto deve demonstrar que usuários entendem a diferença entre estimativa populacional, autorrelato e medição pessoal.
+
+
+## Fase 8 — Primeiro site e PWA
+- [x] Definir estratégia site-first antes do aplicativo nativo.
+- [x] Criar estrutura React + TypeScript em apps/web.
+- [x] Implementar navegação inicial, simulação e painel de jornada.
+- [x] Implementar mapa corporal e timeline corpo/mente.
+- [x] Integrar referência FDA HPHC ao explorador de substâncias.
+- [x] Preparar manifesto e service worker PWA.
+- [ ] Validar typecheck e build.
+- [ ] Fazer revisão de conteúdo científico e acessibilidade.
+- [ ] Criar projeto Vercel e publicar preview.
+- [ ] Testar instalação em Android e iOS.
+- [ ] Validar experiência com usuários antes de iniciar o app nativo.

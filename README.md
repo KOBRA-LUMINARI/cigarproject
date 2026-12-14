@@ -46,7 +46,7 @@ A experiência detalhada está em [docs/EXPERIENCE_BLUEPRINT.md](docs/EXPERIENCE
 
 ## Estado do repositório
 
-Fundação documental em andamento. A implementação funcional ainda não foi iniciada.
+Fundação documental concluída e primeiro protótipo web responsivo em implementação na branch `feat/folego-web-mvp`.
 
 
 ## Dados de referência
@@ -54,3 +54,12 @@ Fundação documental em andamento. A implementação funcional ainda não foi i
 - [FDA HPHC — 111 constituintes de referência](data/reference/fda_hphc_reference.csv)
 - [Mapeamento provisório por categoria e nível de apresentação](data/reference/fda_hphc_category_map.csv)
 - [Escopo e limitações dos dados](data/reference/README.md)
+
+
+## Primeiro site (PWA)
+
+- [Implementação web e instruções](docs/WEB_MVP_IMPLEMENTATION.md)
+- Aplicação React + TypeScript em `apps/web`.
+- Simulação educativa, painel de jornada, mapa corporal, timeline corpo/mente e biblioteca de substâncias.
+- PWA inicial para instalação e uso básico offline.
+- Sem login e sem persistência de dados pessoais nesta fase.
