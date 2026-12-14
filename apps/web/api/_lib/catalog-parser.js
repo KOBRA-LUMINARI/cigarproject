@@ -1,0 +1,287 @@
+import { createHash } from "node:crypto";
+
+const MONTHS = {
+  JANEIRO: "01", FEVEREIRO: "02", MARÇO: "03", MARCO: "03", ABRIL: "04",
+  MAIO: "05", JUNHO: "06", JULHO: "07", AGOSTO: "08", SETEMBRO: "09",
+  OUTUBRO: "10", NOVEMBRO: "11", DEZEMBRO: "12"
+};
+const PROCESS_RE = /\b\d{5}\.\d{4,6}\/\d{4}-\d{2}\b/g;
+const CAS_RE = /\b\d{2,7}-\d{2}-\d\b/;
+const PRODUCT_TYPE_RE = /\(([^)]*(?:cigarro|charuto|cigarrilha|bidi|fumo|tabaco)[^)]*)\)/i;
+
+export function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+export function parsePortugueseDate(text, fallback) {
+  const match = String(text).toLocaleUpperCase("pt-BR").match(/ATUALIZADA\s+EM\s+(\d{1,2})\s+DE\s+([A-ZÇÃ]+)\s+DE\s+(\d{4})/);
+  if (!match) return fallback || null;
+  const month = MONTHS[match[2]];
+  if (!month) return fallback || null;
+  return `${match[3]}-${month}-${String(match[1]).padStart(2, "0")}`;
+}
+
+export async function extractPdfLines(bytes) {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const document = await pdfjs.getDocument({
+    data: new Uint8Array(bytes),
+    useSystemFonts: true,
+    disableFontFace: true,
+    isEvalSupported: false,
+    stopAtErrors: true
+  }).promise;
+  const lines = [];
+  for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+    const page = await document.getPage(pageNumber);
+    const content = await page.getTextContent();
+    const grouped = new Map();
+    for (const item of content.items) {
+      if (!item || typeof item.str !== "string" || !item.str.trim()) continue;
+      const x = Number(item.transform?.[4] || 0);
+      const y = Math.round(Number(item.transform?.[5] || 0) * 2) / 2;
+      const key = String(y);
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push({ x, text: item.str });
+    }
+    const pageLines = [...grouped.entries()]
+      .sort((a, b) => Number(b[0]) - Number(a[0]))
+      .map(([, items]) => items.sort((a, b) => a.x - b.x).map((item) => item.text).join(" ").replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    lines.push(...pageLines);
+  }
+  await document.destroy();
+  return lines;
+}
+
+function slug(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
+}
+
+function parseAdditives(lines) {
+  const records = [];
+  let pending = null;
+  const flush = () => {
+    if (!pending) return;
+    const casMatch = pending.value.match(CAS_RE);
+    const name = (casMatch ? pending.value.slice(0, casMatch.index) : pending.value).replace(/\s+/g, " ").trim();
+    if (name.length >= 2) {
+      records.push({
+        recordKey: casMatch ? `cas:${casMatch[0]}` : `additive:${slug(name)}:${pending.number}`,
+        recordType: "additive_reference",
+        name,
+        casNumber: casMatch ? casMatch[0] : null,
+        sequence: pending.number,
+        status: "listed_in_solicita",
+        category: null,
+        sourceNote: "A lista identifica aditivos incluídos no sistema Solicita. A presença nesta lista não confirma uso em uma marca, concentração, aprovação de uso ou segurança."
+      });
+    }
+    pending = null;
+  };
+  for (const line of lines) {
+    const match = line.match(/^\s*(\d{1,4})\.\s*(.+)$/);
+    if (match) {
+      flush();
+      pending = { number: Number(match[1]), value: match[2] };
+      if (CAS_RE.test(pending.value)) flush();
+      continue;
+    }
+    if (pending) {
+      pending.value += " " + line;
+      if (CAS_RE.test(pending.value)) flush();
+    }
+  }
+  flush();
+  const seen = new Set();
+  return records.filter((record) => {
+    if (seen.has(record.recordKey)) return false;
+    seen.add(record.recordKey);
+    return true;
+  });
+}
+
+function looksLikeCompanyHeading(line, index, lines) {
+  const match = line.match(/^\s*\d{1,3}\.\s+(.+)$/);
+  if (!match || PRODUCT_TYPE_RE.test(line) || /embalagem\s+prim[aá]ria/i.test(line)) return false;
+  const next = lines.slice(index + 1, index + 7).join(" ");
+  return /CNPJ\s*:/i.test(next);
+}
+
+function looksLikeProductStart(line, index, lines) {
+  const match = line.match(/^\s*\d{1,3}\.\s+(.+)$/);
+  if (!match || looksLikeCompanyHeading(line, index, lines)) return false;
+  if (PRODUCT_TYPE_RE.test(line)) return true;
+  if (/embalagem\s+prim[aá]ria|caixa\s+para|maço|\bbox\b|pacote\s+para|saco\s+para/i.test(line)) return true;
+  return PROCESS_RE.test(lines.slice(index + 1, index + 9).join(" "));
+}
+
+function parseProducts(lines, sourceKey) {
+  const records = [];
+  let company = null;
+  let cnpj = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const cnpjMatch = line.match(/CNPJ\s*:\s*([\d./-]+)/i);
+    if (cnpjMatch) cnpj = cnpjMatch[1].trim();
+
+    if (looksLikeCompanyHeading(line, index, lines)) {
+      company = line.replace(/^\s*\d{1,3}\.\s+/, "").trim();
+      const next = lines.slice(index + 1, index + 7).join(" ");
+      const companyCnpj = next.match(/CNPJ\s*:\s*([\d./-]+)/i);
+      if (companyCnpj) cnpj = companyCnpj[1].trim();
+      continue;
+    }
+
+    if (!looksLikeProductStart(line, index, lines)) continue;
+    const block = [line];
+    for (let cursor = index + 1; cursor < Math.min(lines.length, index + 14); cursor += 1) {
+      if (looksLikeCompanyHeading(lines[cursor], cursor, lines) || looksLikeProductStart(lines[cursor], cursor, lines)) break;
+      block.push(lines[cursor]);
+    }
+    const fullBlock = block.join(" ");
+    const typeMatch = line.match(PRODUCT_TYPE_RE);
+    let name = line.replace(/^\s*\d{1,3}\.\s+/, "").trim();
+    if (typeMatch) name = name.replace(typeMatch[0], "").trim();
+    name = name.replace(/\s*[–—-]\s*(?:embalagem|caixa|pacote|maço|box|saco).*$/i, "").trim();
+    name = name.replace(/^\d{1,3}[-.]\s*/, "").replace(/\s+/g, " ").trim();
+    if (!name || name.length < 2) continue;
+
+    const processNumbers = [...new Set(fullBlock.match(/\\b\\d{5}\\.\\d{4,6}\\/\\d{4}-\\d{2}\\b/g) || [])];
+    const processNumber = processNumbers[0] || null;
+    const packaging = block.filter((item) => /embalagem|caixa|pacote|maço|\bbox\b|unidades|saco para|gramas?/i.test(item)).join(" ").replace(/\s+/g, " ").trim();
+    const notes = block.filter((item) => /recurso|indeferimento|decisão judicial|suspens|comercializad|publicada no DOU|publicada no D\.O\.U\./i.test(item)).join(" ").replace(/\s+/g, " ").trim();
+    const productType = typeMatch?.[1]?.trim() || (sourceKey === "anvisa_cigarettes" ? "cigarro (tipo não detalhado na linha)" : "produto fumígeno (tipo a confirmar)");
+    const recordKey = processNumber
+      ? `process:${processNumber}:${slug(name)}`
+      : `product:${slug(company)}:${slug(name)}`;
+    records.push({
+      recordKey,
+      recordType: "registered_product",
+      name,
+      productType,
+      manufacturer: company,
+      cnpj,
+      processNumber,
+      packaging: packaging || null,
+      regulatoryNotes: notes || null,
+      status: "listed_in_anvisa_publication",
+      sourceNote: "Registro cadastral publicado pela ANVISA. Consulte a publicação e o sistema oficial para a situação regulatória atual; a lista não contém a composição completa de cada marca."
+    });
+    index += Math.max(0, block.length - 1);
+  }
+  const seen = new Set();
+  return records.filter((record) => {
+    if (seen.has(record.recordKey)) return false;
+    seen.add(record.recordKey);
+    return true;
+  });
+}
+
+function decodeHtml(value) {
+  return String(value || "")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+}
+
+function htmlToLines(html) {
+  return decodeHtml(String(html)
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/(?:td|th)>/gi, " | ")
+    .replace(/<\/(?:tr|p|div|h1|h2|h3|h4|li)>/gi, "\n")
+    .replace(/<[^>]+>/g, " "))
+    .split(/\n+/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+
+function parseRegulationHtml(html) {
+  const start = html.indexOf("ANEXO I");
+  const end = html.indexOf("ANEXO II", start + 1);
+  if (start < 0 || end < 0) throw new Error("Não foi possível localizar o Anexo I da RDC 896/2024.");
+  const lines = htmlToLines(html.slice(start, end));
+  let section = "Corrente primária";
+  const records = [];
+  for (const line of lines) {
+    if (/II\s*[-–—]\s*Compostos Presentes na Corrente Secundária/i.test(line)) section = "Corrente secundária";
+    else if (/III\s*[-–—]\s*Parâmetro e Compostos Presentes no Tabaco Total/i.test(line)) section = "Tabaco total";
+    else if (/I\s*[-–—]\s*Parâmetros e Compostos Presentes na Corrente Primária/i.test(line)) section = "Corrente primária";
+
+    const match = line.match(/^\s*(\d{1,3})\.\s*(.+?)\s*\|\s*(.+?)\s*$/);
+    if (!match) continue;
+    const sequence = Number(match[1]);
+    const name = match[2].replace(/[¹²³]+/g, "").replace(/\s+/g, " ").trim();
+    const unit = match[3].trim();
+    if (!name || !unit || !/(?:unidade|tabaco|mg\/|ug\/|ng\/|%)/i.test(unit)) continue;
+    const sectionKey = slug(section);
+    records.push({
+      recordKey: `rdc896:${sectionKey}:${sequence}`,
+      recordType: "regulatory_analyte_reference",
+      name,
+      sequence,
+      section,
+      unit,
+      status: "parameter_required_by_rdc_896",
+      sourceNote: "Parâmetro/composto listado no Anexo I da RDC 896/2024. A norma exige declaração e análise conforme o tipo de produto; esta referência não fornece o resultado de uma marca."
+    });
+  }
+  return records;
+}
+
+export async function parseSourceDocument(sourceKind, bytes, sourceKey, fallbackDate) {
+  if (sourceKind === "regulation_html") {
+    const html = Buffer.from(bytes).toString("utf8");
+    const records = parseRegulationHtml(html);
+    if (records.length < 200) throw new Error(`A leitura da RDC retornou apenas ${records.length} parâmetros; importação bloqueada para revisão do parser.`);
+    return { records, sourceUpdatedAt: fallbackDate || "2024-08-27" };
+  }
+
+  const lines = await extractPdfLines(bytes);
+  const text = lines.join("\n");
+  const sourceUpdatedAt = parsePortugueseDate(text, fallbackDate);
+  const records = sourceKind === "additives_pdf" ? parseAdditives(lines) : parseProducts(lines, sourceKey);
+  const minimum = sourceKind === "additives_pdf" ? 300 : 5;
+  if (records.length < minimum) {
+    throw new Error(`A leitura do PDF retornou ${records.length} registros, abaixo do mínimo de segurança (${minimum}). Nenhum dado foi publicado.`);
+  }
+  return { records, sourceUpdatedAt };
+}
+
+function stableJson(value) {
+  if (Array.isArray(value)) return value.map(stableJson);
+  if (value && typeof value === "object") return Object.keys(value).sort().reduce((result, key) => {
+    result[key] = stableJson(value[key]);
+    return result;
+  }, {});
+  return value;
+}
+
+export function diffCatalogRecords(previous, next) {
+  const before = new Map((Array.isArray(previous) ? previous : []).map((record) => [record.recordKey, record]));
+  const after = new Map((Array.isArray(next) ? next : []).map((record) => [record.recordKey, record]));
+  const added = [];
+  const removed = [];
+  const changed = [];
+  let unchanged = 0;
+  for (const [key, record] of after) {
+    if (!before.has(key)) added.push(record);
+    else if (JSON.stringify(stableJson(before.get(key))) !== JSON.stringify(stableJson(record))) changed.push({ before: before.get(key), after: record });
+    else unchanged += 1;
+  }
+  for (const [key, record] of before) if (!after.has(key)) removed.push(record);
+  return {
+    added: added.length,
+    removed: removed.length,
+    changed: changed.length,
+    unchanged,
+    samples: {
+      added: added.slice(0, 8).map((record) => ({ name: record.name, casNumber: record.casNumber, processNumber: record.processNumber })),
+      removed: removed.slice(0, 8).map((record) => ({ name: record.name, casNumber: record.casNumber, processNumber: record.processNumber })),
+      changed: changed.slice(0, 8).map((item) => ({ name: item.after.name, before: item.before, after: item.after }))
+    }
+  };
+}
