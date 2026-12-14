@@ -23,3 +23,5 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
+
+# Keep dependency installation reproducible until a committed lockfile is added.
