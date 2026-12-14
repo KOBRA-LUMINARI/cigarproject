@@ -4,48 +4,46 @@ Plataforma de acompanhamento da cessação do tabagismo, educação baseada em e
 
 > **Princípio central:** mostrar o que a ciência permite afirmar, separar estimativas de medições e nunca inventar uma porcentagem de recuperação biológica individual.
 
-## Objetivo
+## Experiência do produto
 
-Ajudar pessoas que fumam ou estão deixando de fumar a compreender seu histórico de consumo e exposição acumulada, o que é conhecido sobre o produto utilizado, quais mudanças são esperadas após interromper o tabagismo, quais informações são estimativas populacionais e quais dependem de exames, e como atravessar fissuras, acompanhar recaídas sem julgamento e acessar apoio profissional.
+O FÔLEGO oferece três portas de entrada:
+- **Simular rapidamente:** entender o próprio padrão de consumo e explorar o que pode mudar ao parar, sem cadastro obrigatório.
+- **Iniciar minha jornada:** criar um acompanhamento pessoal com painel do corpo, da mente e da evolução.
+- **Explorar sem começar:** conhecer substâncias, anatomia, evidências e a linha do tempo geral.
 
-O FÔLEGO não diagnostica doenças, não substitui profissionais de saúde e não promete desintoxicação, regeneração ou recuperação em percentuais individuais.
-
-## Estado do repositório
-
-Repositório inicializado com a base científica, os requisitos do produto e a arquitetura. A implementação funcional ainda não foi iniciada.
-
-## Regras de integridade científica
-
-1. **Não inventar precisão.** Não apresentar “pulmão 37% recuperado” ou qualquer percentual individual sem exame e método validado que realmente meça esse atributo.
-2. **Separar quatro camadas:** autorrelato, cálculo determinístico, evidência populacional e medição clínica/laboratorial.
-3. **Rastrear cada afirmação.** Toda informação científica deve possuir fonte, data, população, método, limitações e versão.
-4. **Não confundir produto com dose absorvida.** Marca, teor declarado ou rendimento de máquina não permitem calcular com precisão a nicotina absorvida por uma pessoa.
-5. **Não classificar cigarros como seguros.** O catálogo serve para identificação e transparência, nunca para promover ou recomendar marcas.
-6. **Aceitar dados ausentes.** “Não informado” é um resultado válido e preferível a uma estimativa apresentada como fato.
-7. **Tratar recaídas sem punição.** Um episódio de consumo não apaga o histórico nem deve gerar vergonha.
-8. **Privacidade desde o início.** Dados de saúde e hábitos exigem minimização, consentimento, segurança e controles compatíveis com a LGPD.
+A experiência detalhada está em [docs/EXPERIENCE_BLUEPRINT.md](docs/EXPERIENCE_BLUEPRINT.md).
 
 ## Módulos planejados
 
 - **Tobacco Catalog:** marcas, variantes, fabricantes, situação regulatória e composição documentada.
+- **Substance Knowledge Base:** biblioteca química categorizada, com origem, fase, classificação, fonte e presença confirmada ou desconhecida por variante.
 - **Evidence Registry:** biblioteca versionada de evidências e afirmações científicas.
 - **Exposure History:** histórico de consumo e cálculo de anos-maço, sem confundir exposição com dano.
+- **Body & Mind Journey:** mapa corporal e linha do tempo de mudanças e sintomas possíveis.
 - **Recovery Timeline:** marcos populacionais após a cessação, com intervalos e limitações.
-- **Biomarker Tracker:** interpretação educativa de resultados fornecidos pelo usuário ou profissional, como cotinina e monóxido de carbono expirado.
-- **Personal Coach:** apoio comportamental, registro de fissuras e estratégias para momentos de vontade de fumar.
+- **Biomarker Tracker:** registro educativo de exames e biomarcadores.
+- **Personal Coach:** apoio comportamental, fissuras e estratégias.
 - **Progress & Savings:** evolução, metas e economia financeira, sem gamificação punitiva.
 
-## Fontes iniciais
+## Documentação
 
-- [Anvisa — Consulta a registro de produtos fumígenos](https://www.gov.br/anvisa/pt-br/assuntos/tabaco/consulta-a-registro)
-- [Anvisa — Lista de cigarros, atualizada em 07/12/2026](https://www.gov.br/anvisa/pt-br/assuntos/tabaco/consulta-a-registro/arquivos/lista-de-cigarros)
-- [Anvisa — Tobacco Products: informações sobre o dossiê de composição](https://www.gov.br/anvisa/pt-br/english/regulation-of-products/tobacco-products)
-- [INCA — Tabagismo e benefícios de parar](https://www.gov.br/inca/pt-br/acesso-a-informacao/perguntas-frequentes/tabagismo)
-- [INCA — Teste de Fagerström](https://www.gov.br/inca/pt-br/assuntos/gestor-e-profissional-de-saude/programa-nacional-de-controle-do-tabagismo/teste-de-fargestrom)
-- [OMS — Health benefits of smoking cessation](https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation)
-- [CDC — Benefits of quitting smoking](https://www.cdc.gov/tobacco/about/benefits-of-quitting.html)
-- [Benowitz et al. — Biochemical verification of tobacco use and abstinence: 2019 update](https://pmc.ncbi.nlm.nih.gov/articles/PMC7882145/)
+- [Base científica e política de evidências](docs/SCIENCE_AND_EVIDENCE.md)
+- [Blueprint da experiência](docs/EXPERIENCE_BLUEPRINT.md)
+- [Taxonomia de substâncias](docs/SUBSTANCE_TAXONOMY.md)
+- [Corpo, mente e linha do tempo](docs/BODY_AND_MIND_TIMELINE.md)
+- [Produto e arquitetura](docs/PRODUCT_AND_ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
 
-## Próxima etapa
+## Integridade científica
 
-Consolidar o modelo científico e o contrato de dados antes de implementar cálculos ou telas. Consulte os documentos em docs/.
+1. Não inventar precisão ou percentuais de recuperação.
+2. Separar autorrelato, cálculo, evidência populacional e medição clínica.
+3. Rastrear fonte, data, população, método e limitações.
+4. Não confundir presença de uma substância em fumaça geral com composição comprovada de uma marca.
+5. Aceitar dados ausentes em vez de preencher lacunas com suposições.
+6. Tratar lapsos e recaídas sem punição.
+7. Proteger dados sensíveis e obter consentimento.
+
+## Estado do repositório
+
+Fundação documental em andamento. A implementação funcional ainda não foi iniciada.
