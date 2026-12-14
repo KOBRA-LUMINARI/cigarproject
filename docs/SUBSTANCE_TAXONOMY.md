@@ -222,3 +222,8 @@ O repositório mantém um CSV de referência com os 111 constituintes da lista F
 - fonte original: https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs
 
 Este seed não é uma lista completa das mais de 7.000 substâncias da fumaça, não representa a composição de cada cigarro e não comprova presença em marcas brasileiras. Antes de uso em produção, validar a transcrição contra a fonte oficial e submeter a revisão científica.
+
+
+## 13. Mapeamento inicial por categoria e nível de apresentação
+
+O arquivo data/reference/fda_hphc_category_map.csv associa cada um dos 111 IDs da referência FDA a uma categoria de navegação química e a um nível de apresentação (featured/advanced). Esse mapeamento é editorial e provisório; precisa de revisão por toxicologista antes de publicação. A classificação de perigo original da FDA permanece no CSV de referência, separada da categoria química de navegação.
