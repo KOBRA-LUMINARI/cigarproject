@@ -5,7 +5,7 @@ const MONTHS = {
   MAIO: "05", JUNHO: "06", JULHO: "07", AGOSTO: "08", SETEMBRO: "09",
   OUTUBRO: "10", NOVEMBRO: "11", DEZEMBRO: "12"
 };
-const PROCESS_RE = /\b\d{5}\.\d{4,6}\/\d{4}-\d{2}\b/g;
+const PROCESS_RE = /\b\d{5}\.\d{4,6}\/\d{4}-\d{2}\b/;
 const CAS_RE = /\b\d{2,7}-\d{2}-\d\b/;
 const PRODUCT_TYPE_RE = /\(([^)]*(?:cigarro|charuto|cigarrilha|bidi|fumo|tabaco)[^)]*)\)/i;
 
@@ -14,7 +14,10 @@ export function sha256(bytes) {
 }
 
 export function parsePortugueseDate(text, fallback) {
-  const match = String(text).toLocaleUpperCase("pt-BR").match(/ATUALIZADA\s+EM\s+(\d{1,2})\s+DE\s+([A-ZÇÃ]+)\s+DE\s+(\d{4})/);
+  const upper = String(text).toLocaleUpperCase("pt-BR");
+  const numeric = upper.match(/ATUALIZADA\\s+EM\\s+(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);
+  if (numeric) return `${numeric[3]}-${numeric[2].padStart(2, "0")}-${numeric[1].padStart(2, "0")}`;
+  const match = upper.match(/ATUALIZADA\\s+EM\\s+(\\d{1,2})\\s+DE\\s+([A-ZÇÃ]+)\\s+DE\\s+(\\d{4})/);
   if (!match) return fallback || null;
   const month = MONTHS[match[2]];
   if (!month) return fallback || null;
@@ -146,7 +149,7 @@ function parseProducts(lines, sourceKey) {
     name = name.replace(/^\d{1,3}[-.]\s*/, "").replace(/\s+/g, " ").trim();
     if (!name || name.length < 2) continue;
 
-    const processNumbers = [...new Set(fullBlock.match(/\\b\\d{5}\\.\\d{4,6}\\/\\d{4}-\\d{2}\\b/g) || [])];
+    const processNumbers = [...new Set(fullBlock.match(/\b\d{5}\.\d{4,6}\/\d{4}-\d{2}\b/g) || [])];
     const processNumber = processNumbers[0] || null;
     const packaging = block.filter((item) => /embalagem|caixa|pacote|maço|\bbox\b|unidades|saco para|gramas?/i.test(item)).join(" ").replace(/\s+/g, " ").trim();
     const notes = block.filter((item) => /recurso|indeferimento|decisão judicial|suspens|comercializad|publicada no DOU|publicada no D\.O\.U\./i.test(item)).join(" ").replace(/\s+/g, " ").trim();
