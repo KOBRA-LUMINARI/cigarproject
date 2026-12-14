@@ -1,0 +1,87 @@
+import {useEffect,useState} from "react";
+
+type Source={source_key:string;label:string;source_updated_at:string|null;last_published_at:string|null;current_version:number;current_record_count:number};
+type RecordItem={recordKey:string;recordType:string;name:string;casNumber?:string|null;unit?:string|null;section?:string|null;sourceNote?:string|null};
+type ResponseData={sources:Source[];records:RecordItem[];pagination:{total:number;limit:number;offset:number;hasMore:boolean};notice:string};
+
+const SOURCE_OPTIONS=[
+ {key:"anvisa_additives",label:"Aditivos no Solicita",description:"Nomenclaturas de aditivos incluídas no sistema de peticionamento da ANVISA."},
+ {key:"anvisa_rdc896",label:"Parâmetros da RDC 896",description:"Parâmetros e compostos que a norma estabelece para análise do tabaco e das correntes de fumaça."}
+];
+
+function dateLabel(value:string|null|undefined){
+ if(!value)return "Ainda não publicado";
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?String(value):date.toLocaleDateString("pt-BR");
+}
+
+export default function AnvisaCatalogExplorer(){
+ const [source,setSource]=useState("anvisa_additives");
+ const [query,setQuery]=useState("");
+ const [records,setRecords]=useState<RecordItem[]>([]);
+ const [sources,setSources]=useState<Source[]>([]);
+ const [total,setTotal]=useState(0);
+ const [offset,setOffset]=useState(0);
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState("");
+
+ async function load(nextOffset=0,append=false,term=query){
+  setLoading(true);setError("");
+  try{
+   const params=new URLSearchParams({source,limit:"40",offset:String(nextOffset)});
+   if(term.trim())params.set("q",term.trim());
+   const response=await fetch("/api/catalog?"+params.toString());
+   const payload=await response.json() as ResponseData|{error?:string};
+   if(!response.ok)throw new Error("error" in payload?payload.error||"Falha ao consultar a ANVISA":"Falha ao consultar a ANVISA");
+   const data=payload as ResponseData;
+   setSources(data.sources||[]);
+   setRecords(old=>append?[...old,...(data.records||[])]:data.records||[]);
+   setTotal(data.pagination?.total||0);
+   setOffset(nextOffset+(data.records?.length||0));
+  }catch(e){setError(e instanceof Error?e.message:"Não foi possível carregar o catálogo.");if(!append)setRecords([]);}
+  finally{setLoading(false);}
+ }
+
+ useEffect(()=>{void load(0,false,"");},[source]);
+
+ const active=SOURCE_OPTIONS.find(item=>item.key===source)!;
+ const published=sources[0];
+ const isReady=Boolean(published&&published.current_version>0);
+ return <section className="anvisa-catalog-panel">
+  <div className="anvisa-catalog-head">
+   <div>
+    <span className="eyebrow">FONTE BRASILEIRA · ANVISA</span>
+    <h2>O catálogo regulatório brasileiro</h2>
+    <p>Consulte referências oficiais organizadas por tipo de informação. A lista de aditivos do Solicita não confirma que um aditivo esteja presente em uma marca ou que sua presença represente aprovação de segurança.</p>
+   </div>
+   <div className="anvisa-stamp">BASE OFICIAL<br/>COM HISTÓRICO</div>
+  </div>
+  <div className="anvisa-tabs" role="tablist" aria-label="Fontes do catálogo brasileiro">
+   {SOURCE_OPTIONS.map(item=><button key={item.key} type="button" role="tab" aria-selected={source===item.key} className={source===item.key?"anvisa-tab active":"anvisa-tab"} onClick={()=>{setSource(item.key);setQuery("");}}>{item.label}</button>)}
+  </div>
+  <p className="muted">{active.description}</p>
+  <form className="anvisa-search" onSubmit={event=>{event.preventDefault();void load(0,false,query);}}>
+   <input value={query} onChange={event=>setQuery(event.target.value)} placeholder={source==="anvisa_additives"?"Buscar aditivo ou número CAS":"Buscar composto, parâmetro ou unidade"} aria-label="Pesquisar no catálogo da ANVISA"/>
+   <button type="submit">Pesquisar</button>
+  </form>
+  <div className="anvisa-meta">
+   <span>{isReady?countLabel(total):"Aguardando primeira publicação"}</span>
+   <span>{published?"Fonte atualizada em "+dateLabel(published.source_updated_at)+" · versão "+published.current_version:"Fonte oficial ainda não sincronizada"}</span>
+  </div>
+  {loading&&<div className="anvisa-empty">Consultando a base brasileira…</div>}
+  {!loading&&error&&<div className="anvisa-empty">{error}</div>}
+  {!loading&&!error&&!isReady&&<div className="anvisa-empty">A primeira importação precisa ser feita no painel administrativo. Depois da revisão e publicação, os registros aparecerão aqui automaticamente.</div>}
+  {!loading&&!error&&isReady&&records.length===0&&<div className="anvisa-empty">Nenhum registro corresponde à pesquisa. Tente outro nome ou número CAS.</div>}
+  {!loading&&!error&&records.length>0&&<div className="anvisa-records">
+   {records.map(record=><article className="anvisa-record" key={record.recordKey}>
+    <strong>{record.name}</strong>
+    <span>{record.casNumber?"CAS "+record.casNumber:[record.section,record.unit].filter(Boolean).join(" · ")||"Referência regulatória"}</span>
+    <small>{source==="anvisa_additives"?"Listada no sistema Solicita":"Parâmetro do Anexo I — RDC 896/2024"}</small>
+   </article>)}
+  </div>}
+  {!loading&&records.length>0&&<div className="anvisa-more">{offset<total&&<button type="button" onClick={()=>void load(offset,true,query)}>Carregar mais registros</button>}</div>}
+  <div className="anvisa-disclaimer"><span>ⓘ</span><div><strong>Como interpretar</strong> {source==="anvisa_additives"?"Esta relação indica nomes de aditivos no sistema de peticionamento. Não é uma lista de ingredientes confirmados por marca nem uma lista de substâncias seguras.":"A RDC define quais parâmetros devem ser declarados e analisados conforme o tipo de produto. Esta tela não contém resultados laboratoriais de marcas específicas."} A fonte e a data de atualização acompanham cada versão publicada.</div></div>
+ </section>;
+}
+
+function countLabel(value:number){return value.toLocaleString("pt-BR")+" registros publicados";}
