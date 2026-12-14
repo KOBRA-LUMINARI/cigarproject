@@ -187,3 +187,40 @@ Preferir “estimativa de exposição acumulada”, “marco observado em grupos
 Evitar “desintoxicação completa”, “pulmão limpo”, “regeneração garantida”, “risco zero” e “percentual de recuperação individual” sem medição validada.
 
 O aplicativo deve acolher recaídas sem vergonha, oferecer recursos de apoio e orientar a busca de atendimento para sintomas preocupantes.
+
+
+## 10. Biblioteca de substâncias e separação por etapa
+
+O FÔLEGO separa substâncias naturalmente presentes na planta, compostos formados durante cura/processamento, ingredientes/aditivos de fabricação, compostos formados durante a combustão, compostos detectados na fumaça e contaminantes/resíduos.
+
+A FDA descreve explicitamente a trajetória “plant to product to puff” e mantém uma lista HPHC de 111 constituintes, após atualização em abril de 2026. Essa lista é uma referência internacional e não comprova que cada substância esteja presente em cada cigarro ou marca brasileira.
+
+Fontes:
+- https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/chemicals-cigarettes-plant-product-puff
+- https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs
+
+O INCA descreve a fumaça como uma mistura com fases gasosa e particulada e apresenta exemplos de compostos de cada fase. O alcatrão deve ser tratado como mistura/condensado da fase particulada, não como molécula única.
+
+Fonte:
+https://www.gov.br/inca/pt-br/assuntos/causas-e-prevencao-do-cancer/tabagismo/tabagismo-passivo
+
+Categorias químicas: alcaloides/dependência; nitrosaminas específicas do tabaco; aldeídos e carbonílicos; compostos orgânicos voláteis; hidrocarbonetos aromáticos policíclicos; aminas aromáticas; metais e metaloides; gases inorgânicos; fenóis e cresóis; compostos radioativos; outros produtos de combustão; ingredientes/aditivos e materiais; contaminantes e resíduos.
+
+As categorias de risco são tags sobrepostas: carcinogenicidade, toxicidade respiratória, cardiovascular, reprodutiva/desenvolvimento, potencial de dependência e toxicidade sistêmica. Cada classificação deve manter a autoridade ou estudo que a atribuiu.
+
+Nunca afirmar presença na variante escolhida sem evidência específica. Usar estados explícitos: confirmada na variante, medida em amostra, documentada na fumaça em geral, documentada em produtos de tabaco, sem dado específico ou evidência insuficiente.
+
+Não inferir percentuais de tabaco, nicotina absorvida, concentração por marca ou dose tóxica a partir de médias genéricas. Ver docs/SUBSTANCE_TAXONOMY.md.
+
+## 11. Corpo, mente e abstinência
+
+A jornada deve ter trilhas paralelas para mudanças corporais e experiência mental. O NCI informa que sintomas de abstinência podem começar nas primeiras horas, tendem a ser mais intensos na primeira semana e frequentemente atingem pico nos primeiros três dias, diminuindo ao longo do primeiro mês, com variação individual.
+
+Sintomas possíveis incluem fissura, irritabilidade, dificuldade de concentração, insônia, inquietação, ansiedade, humor deprimido e aumento do apetite. Gatilhos condicionados podem persistir depois da fase aguda.
+
+Fontes:
+- https://www.cancer.gov/about-cancer/causes-prevention/risk/tobacco/withdrawal-fact-sheet
+- https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/what-could-happen-when-you-quit-smoking/
+- https://www.fda.gov/tobacco-products/health-effects-tobacco-use/what-its-quit-smoking
+
+A jornada separa autorrelato, evidência populacional e medição clínica. Ver docs/BODY_AND_MIND_TIMELINE.md.
