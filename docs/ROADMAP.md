@@ -5,48 +5,64 @@
 - [x] Definir o princípio de não inventar percentuais biológicos.
 - [x] Identificar fontes iniciais do INCA, Anvisa, OMS e CDC.
 - [x] Separar autorrelato, cálculos, evidência populacional e medições.
+- [x] Definir três portas de entrada: simulação, jornada e exploração.
+- [x] Definir a separação entre corpo, mente e biblioteca de substâncias.
 - [ ] Revisão do modelo por profissional de saúde.
 - [ ] Criar processo de revisão e versionamento das afirmações.
 
-## Fase 1 — Dados oficiais de produtos
+## Fase 1 — Especificação de experiência
+- [x] Blueprint de fluxo do usuário e telas.
+- [x] Estrutura do painel Hoje.
+- [x] Mapa de sistemas corporais.
+- [x] Jornada em duas trilhas: corpo e mente.
+- [x] Modo Ajuda agora e política de lapsos.
+- [ ] Protótipo navegável e testes de compreensão com usuários.
+
+## Fase 2 — Catálogo de produtos e substâncias
 - [ ] Baixar e versionar a lista atual de cigarros da Anvisa.
 - [ ] Extrair marcas, variantes, fabricantes, apresentações e processos.
-- [ ] Preservar PDF original, hash, data de coleta e metadados.
-- [ ] Construir parser com validação e testes.
+- [ ] Preservar documento original, hash, data de coleta e metadados.
 - [ ] Investigar quais dados de composição estão publicamente acessíveis.
-- [ ] Implementar estados explícitos de dado: confirmado, declarado, medido, desconhecido.
-- [ ] Não publicar ingredientes ou percentuais sem fonte específica.
+- [x] Definir taxonomia de substâncias e categorias.
+- [ ] Importar e normalizar lista FDA HPHC como referência internacional, sem atribuir presença às marcas brasileiras.
+- [ ] Cruzar dados brasileiros com fontes científicas e análises específicas.
+- [ ] Construir parser com validação e testes.
+- [ ] Implementar estados explícitos: confirmado, medido em amostra, documentado em fumaça geral, sem dado específico.
+- [ ] Não publicar ingredientes ou quantidades sem fonte específica.
 
-## Fase 2 — Motor de histórico e exposição
+## Fase 3 — Motor de histórico e exposição
 - [ ] Criar perfil de consumo por períodos.
 - [ ] Implementar cálculo de anos-maço por segmentos.
 - [ ] Testar períodos irregulares, pausas e mudanças de consumo.
+- [ ] Separar tempo sem fumaça de tempo sem nicotina.
 - [ ] Explicar que anos-maço não é percentual de dano.
 - [ ] Implementar cálculo de gasto somente com preço informado e período.
 
-## Fase 3 — Linha do tempo científica
+## Fase 4 — Motor da jornada científica
 - [ ] Estruturar Evidence Registry.
-- [ ] Cadastrar marcos INCA, OMS e CDC, mantendo diferenças entre fontes.
-- [ ] Criar apresentação por intervalos temporais.
+- [ ] Cadastrar marcos INCA, OMS, CDC, NCI, FDA e NHS com revisão editorial.
+- [ ] Criar timelines separadas para corpo e mente.
+- [ ] Modelar sintomas possíveis de abstinência e sua janela temporal.
 - [ ] Adicionar fonte, população, limitações e data de revisão em cada marco.
 - [ ] Criar testes que bloqueiem percentuais individuais sem medição validada.
 
-## Fase 4 — Acompanhamento comportamental
-- [ ] Check-in voluntário de fissura e gatilhos.
+## Fase 5 — Acompanhamento comportamental
+- [ ] Check-in voluntário de fissura, humor, sono e concentração.
 - [ ] Estratégias breves para atravessar a vontade de fumar.
-- [ ] Histórico de tentativas e recaídas sem punição.
+- [ ] Histórico de tentativas, lapsos e recaídas sem punição.
 - [ ] Conteúdo de apoio e encaminhamento para tratamento pelo SUS.
 - [ ] Revisão de conteúdo por especialista.
 
-## Fase 5 — Biomarcadores e exames
+## Fase 6 — Biomarcadores e exames
 - [ ] Definir protocolo de registro de cotinina e CO expirado.
 - [ ] Registrar amostra, unidade, método, data e contexto de reposição de nicotina.
 - [ ] Diferenciar exposição recente de recuperação de órgãos.
 - [ ] Integrar espirometria apenas como registro de exame, com interpretação profissional.
 - [ ] Testar casos de falso entendimento e limitações.
 
-## Fase 6 — Produto público
-- [ ] Testes de usabilidade e acessibilidade.
+## Fase 7 — Produto público
+- [ ] Protótipo visual premium e acessível.
+- [ ] Testes de usabilidade e compreensão.
 - [ ] Revisão de segurança e privacidade.
 - [ ] Revisão jurídica/regulatória.
 - [ ] Revisão científica independente.
@@ -54,4 +70,4 @@
 
 ## Definição de pronto
 
-Nenhum módulo científico está pronto apenas porque a interface funciona. É necessário ter dados rastreáveis, regras explícitas, testes de integridade, revisão adequada e linguagem compreensível.
+Nenhum módulo científico está pronto apenas porque a interface funciona. É necessário ter dados rastreáveis, regras explícitas, testes de integridade, revisão adequada e linguagem compreensível. O produto deve demonstrar que usuários entendem a diferença entre estimativa populacional, autorrelato e medição pessoal.
