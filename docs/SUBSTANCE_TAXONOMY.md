@@ -211,3 +211,14 @@ Nenhum item entra como “presente no cigarro selecionado” sem evidência espe
 - INCA tabagismo passivo e composição da fumaça: https://www.gov.br/inca/pt-br/assuntos/causas-e-prevencao-do-cancer/tabagismo/tabagismo-passivo
 - NCI chemicals in tobacco smoke: https://www.cancer.gov/about-cancer/causes-prevention/risk/tobacco/cessation-fact-sheet
 - CDC cigarette smoke and cancer: https://www.cdc.gov/tobacco/about/cigarettes-and-cancer.html
+
+
+## 12. Seed de referência FDA HPHC
+
+O repositório mantém um CSV de referência com os 111 constituintes da lista FDA HPHC e as classificações publicadas pela agência:
+
+- data/fonte: data/reference/fda_hphc_reference.csv
+- explicação de escopo: data/reference/README.md
+- fonte original: https://www.fda.gov/tobacco-products/tobacco-products-ingredients-components/harmful-and-potentially-harmful-constituents-hphcs
+
+Este seed não é uma lista completa das mais de 7.000 substâncias da fumaça, não representa a composição de cada cigarro e não comprova presença em marcas brasileiras. Antes de uso em produção, validar a transcrição contra a fonte oficial e submeter a revisão científica.
