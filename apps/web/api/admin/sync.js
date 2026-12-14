@@ -65,7 +65,7 @@ export default async function handler(req, res) {
          ${JSON.stringify(diff)}::jsonb,${JSON.stringify(records)}::jsonb,${session.username},${source.current_version})
       RETURNING id::text, source_key, status, fetched_at, source_updated_at, record_count, diff, base_version
     `;
-    await sql`UPDATE catalog_sources SET last_checked_at=now(), source_updated_at=${parsed.sourceUpdatedAt}, updated_at=now() WHERE source_key=${source.source_key}`;
+    await sql`UPDATE catalog_sources SET last_checked_at=now(), latest_detected_at=${parsed.sourceUpdatedAt}, updated_at=now() WHERE source_key=${source.source_key}`;
     await sql`
       INSERT INTO admin_audit_log (actor,action,target_type,target_id,details)
       VALUES (${session.username},'catalog.sync_previewed','catalog_import',${run.id},
