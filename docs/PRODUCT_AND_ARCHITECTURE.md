@@ -2,98 +2,107 @@
 
 ## 1. Experiência principal
 
-O usuário deve sentir que o FÔLEGO conhece seu histórico, mas não deve confundir personalização com diagnóstico.
+O FÔLEGO oferece três entradas: Simular rapidamente, Iniciar minha jornada e Explorar sem começar. O detalhamento do fluxo, das telas, do mapa corporal, da jornada em duas trilhas e da biblioteca de substâncias está em docs/EXPERIENCE_BLUEPRINT.md.
 
-Jornada inicial:
-1. Explicar propósito, privacidade e limites.
-2. Perguntar se a pessoa fuma atualmente, parou ou está planejando parar.
-3. Registrar histórico de consumo por períodos.
-4. Identificar produto/variante no catálogo, permitindo “não sei”.
-5. Perguntar quantidade média e padrões de consumo.
-6. Oferecer instrumento de triagem de dependência baseado em fonte oficial.
-7. Permitir registrar a data/hora do último cigarro ou uma meta de cessação.
-8. Mostrar uma linha do tempo científica com fontes visíveis.
-9. Permitir check-in voluntário de fissura, humor, sono e situações-gatilho.
-10. Apresentar opções de apoio profissional e tratamento pelo SUS.
+### Simular rapidamente
+- Fluxo curto sem cadastro obrigatório.
+- Marca/variante opcional, cigarros por dia, anos de consumo e situação atual.
+- Resultado educativo com exposição estimada, anos-maço, substâncias de referência, corpo e mente, e timeline “se eu parar agora”.
+- Exibir premissas, fontes e limitações.
+- Não persistir dados pessoais sem consentimento.
 
-Não tornar dados sensíveis obrigatórios além do mínimo necessário.
+### Iniciar minha jornada
+- Histórico por segmentos.
+- Último cigarro, início hoje ou data planejada.
+- Outros produtos e reposição de nicotina.
+- Objetivos, motivos e gatilhos opcionais.
+- Consentimento e preferências de privacidade.
+- Painel pessoal longitudinal.
 
-## 2. Telas/Módulos
+### Explorar sem começar
+- Catálogo de substâncias, mapa do corpo, timeline geral e glossário.
 
-### Perfil de consumo
-- produto/variante, quando conhecido;
-- consumo por dia;
-- período de uso;
-- histórico de mudanças;
-- outros produtos com nicotina;
-- tentativas anteriores.
+## 2. Painel Hoje
 
-### Meu histórico de exposição
-- cigarros estimados por período;
-- anos-maço;
-- dinheiro gasto, se preço e frequência forem informados;
-- explicação do que cada indicador significa e não significa.
+Deve exibir:
+- tempo desde o último cigarro, quando informado;
+- próximo marco científico;
+- corpo interativo;
+- trilhas do corpo e da mente;
+- check-in opcional;
+- botão Ajuda agora;
+- cigarro selecionado e dados confirmados;
+- cigarros evitados e dinheiro economizado como estimativas transparentes, quando houver dados suficientes.
 
-### Linha do tempo
-- marcos desde o último cigarro;
-- fonte, população e intervalo;
-- diferença entre benefício populacional e medição pessoal;
-- atualização sem reiniciar a jornada em caso de recaída.
+Não usar porcentagem de órgão recuperado sem medição validada. Separar tempo livre de fumaça de tempo sem nicotina quando houver reposição ou outras fontes de nicotina.
 
-### Meu corpo
-- visualização educativa de sistemas do organismo;
-- indicadores que podem mudar com o tempo;
-- nunca representar órgão como “x% recuperado” sem exame/método válido;
-- exames informados pelo usuário em uma área separada.
+## 3. Mapa corporal
 
-### Ajuda agora
-- botão de acesso rápido para uma estratégia breve contra fissura;
-- identificação de gatilhos pessoais;
-- plano para situações recorrentes;
-- acesso a recursos oficiais de tratamento.
+Visualização anatômica interativa, com alternativa em lista acessível. Sistemas: cérebro e sistema nervoso; mente, sono e comportamento; pulmões e vias aéreas; coração e vasos; sangue e oxigenação; boca, dentes e garganta; olfato e paladar; imunidade e inflamação; metabolismo e digestão; reprodução e saúde sexual; pele e cicatrização; rins e trato urinário; ossos e sistema musculoesquelético; gestação e desenvolvimento fetal, quando aplicável.
 
-### Catálogo
-- busca por marca e variante;
-- fabricante e situação cadastral;
-- ingredientes/composição apenas quando documentados;
-- fonte e data por campo;
-- ausência de dados claramente indicada;
-- nenhuma recomendação de marca ou comparação de segurança.
+Cada região apresenta impacto do fumo, mudanças esperadas ao parar, sintomas possíveis e fontes. Não afirmar que o usuário tem lesão ou doença.
 
-## 3. Arquitetura lógica
+## 4. Catálogo de substâncias
+
+A taxonomia completa e o modelo de dados estão em docs/SUBSTANCE_TAXONOMY.md.
+
+Princípios:
+- separar planta, cura/processamento, fabricação, combustão e fumaça;
+- separar fase gasosa e particulada quando documentado;
+- mostrar seleção principal e manter biblioteca avançada opcional;
+- usar categorias químicas e tags de efeito, que podem se sobrepor;
+- identificar se a presença é confirmada na variante, documentada na fumaça em geral ou desconhecida;
+- não afirmar que todas as 7.000+ substâncias estão listadas ou presentes em toda marca;
+- tratar alcatrão como mistura/condensado, não molécula;
+- não inventar quantidade, concentração, percentual ou dose absorvida.
+
+## 5. Arquitetura lógica
 
 ### Evidence Registry
-Repositório versionado de afirmações científicas, referências, populações, intervalos, unidades, limitações e revisões.
+Repositório versionado de afirmações científicas, fontes, populações, intervalos, unidades, limitações e revisões.
 
 ### Tobacco Catalog
-Importação e normalização de dados oficiais da Anvisa. Cada registro mantém a origem bruta e a versão. Alterações regulatórias não devem apagar o histórico.
+Importação e normalização de dados oficiais da Anvisa. Cada registro mantém origem bruta, versão, data de coleta e proveniência. Dados de composição são vinculados a documentos ou análises específicos.
+
+### Substance Knowledge Base
+Catálogo normalizado de substâncias com sinônimos, CAS, classe química, origem/etapa, fase, classificação, sistema do corpo, evidência, fonte e estado de presença por variante.
 
 ### Exposure Engine
-Calcula métricas determinísticas do histórico de consumo, como anos-maço e contagem aproximada de cigarros. O resultado deve carregar as premissas utilizadas.
+Calcula anos-maço por segmentos e estimativas transparentes de cigarros evitados e dinheiro economizado. Não converte exposição em dano ou risco individual exato.
 
 ### Cessation Timeline Engine
-Consulta marcos científicos por tempo desde a cessação. Não deve interpolar percentuais nem inventar previsões individuais.
+Entrega marcos por intervalo desde a cessação. Preserva diferenças entre fontes e não interpola percentuais.
+
+### Body & Mind Journey
+Organiza evidência por sistema corporal, fase temporal e sintomas possíveis de abstinência. Separa conteúdo populacional de check-ins e medições pessoais.
 
 ### Biomarker Module
-Registra resultados de CO expirado, cotinina e outros biomarcadores com unidade, amostra, data, método e contexto de reposição de nicotina. Não deve diagnosticar.
+Registra CO expirado, cotinina e exames com unidade, amostra, data, método e contexto. Não diagnostica.
 
-### Coach
-Usa apenas dados autorizados pelo usuário. Pode ajudar a reconhecer gatilhos, estruturar estratégias e oferecer apoio não julgador. Não pode prescrever, alterar medicação ou substituir avaliação clínica.
+### Personal Coach
+Explica evidências e apoia estratégias comportamentais. Não prescreve, ajusta medicamentos nem substitui profissionais.
 
 ### Privacy & Consent
-Consentimento granular, minimização, exportação e exclusão de dados, controle de retenção e trilha de acesso. Dados de saúde são dados pessoais sensíveis sob a LGPD.
+Consentimento granular, minimização, exportação e exclusão, controle de retenção e trilha de acesso.
 
-## 4. Modelo de dados conceitual
+## 6. Modelo de dados conceitual
 
-Entidades iniciais:
+Entidades:
 - UserProfile
 - ConsentRecord
 - SmokingHistorySegment
 - TobaccoProduct
 - ProductSourceRecord
 - ProductCompositionItem
+- Substance
+- SubstanceSynonym
+- SubstanceClassification
+- SubstanceProductEvidence
 - EvidenceSource
 - ScientificClaim
+- BodySystem
+- RecoveryMilestone
+- WithdrawalSymptom
 - QuitAttempt
 - DailyCheckIn
 - CravingEvent
@@ -101,21 +110,21 @@ Entidades iniciais:
 - ClinicalMeasurement
 - CalculationSnapshot
 
-Todo cálculo salvo deve guardar entradas usadas, fórmula e versão, resultado e unidade, timestamp, limitações e origem dos dados.
+Todo cálculo salvo guarda entradas, fórmula e versão, resultado, unidade, timestamp, limitações e origem dos dados.
 
-## 5. Princípios de IA
+## 7. Princípios de IA
 
-A IA não é a fonte da verdade científica. Ela é uma interface de explicação e apoio.
-
+A IA não é fonte da verdade científica. É interface de explicação e apoio.
 - Respostas biomédicas devem recuperar afirmações do Evidence Registry.
-- Se não houver fonte adequada, deve dizer que não sabe.
-- Não pode criar composição de marca por memória do modelo.
-- Não pode inferir diagnóstico a partir de sintomas.
-- Não pode gerar porcentagens de recuperação sem método aprovado.
-- Deve apresentar fonte, data e grau de certeza.
-- Deve tratar recaídas com acolhimento, sem repreensão.
+- Se não houver fonte adequada, dizer que não sabe.
+- Nunca criar composição de marca por memória do modelo.
+- Nunca inferir diagnóstico a partir de sintomas.
+- Nunca gerar percentuais de recuperação sem método aprovado.
+- Apresentar fonte, data, população e grau de certeza.
+- Diferenciar dados relatados, calculados, populacionais e medidos.
+- Tratar lapsos e recaídas com acolhimento.
 
-## 6. Segurança, privacidade e conformidade
+## 8. Segurança, privacidade e conformidade
 
 - Aplicar minimização de dados e consentimento claro.
 - Separar identidade dos dados clínicos sempre que possível.
@@ -126,6 +135,6 @@ A IA não é a fonte da verdade científica. Ela é uma interface de explicaçã
 - Fazer avaliação jurídica e de proteção de dados antes do lançamento.
 - Avaliar enquadramento regulatório do software antes de oferecer funcionalidades clínicas ou recomendações individualizadas.
 
-## 7. Critérios de aceitação científicos
+## 9. Critérios de aceitação científicos
 
 Uma funcionalidade só pode ser publicada quando cada afirmação tiver fonte rastreável, unidade e população explícitas, limitações disponíveis, testes que impeçam extrapolação indevida, tratamento seguro de dados ausentes e aprovação de revisor científico.
