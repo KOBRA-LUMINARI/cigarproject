@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState,type FormEvent} from "react";
 
-type Source={source_key:string;label:string;authority:string;source_kind:string;source_page_url:string;source_updated_at:string|null;last_checked_at:string|null;last_published_at:string|null;current_version:number;current_record_count:number;public_visible:boolean;pending_review_count:number};
+type Source={source_key:string;label:string;authority:string;source_kind:string;source_page_url:string;source_updated_at:string|null;latest_detected_at:string|null;last_checked_at:string|null;last_published_at:string|null;current_version:number;current_record_count:number;public_visible:boolean;pending_review_count:number};
 type Diff={added:number;removed:number;changed:number;unchanged:number;samples?:{added?:{name:string;casNumber?:string|null;processNumber?:string|null}[];removed?:{name:string}[];changed?:{name:string}[]}};
 type Run={id:string;source_key:string;source_label:string;status:string;fetched_at:string;source_updated_at:string|null;record_count:number;diff:Diff;error?:string|null;published_at?:string|null;base_version?:number};
 type Dashboard={username:string;sources:Source[];recentRuns:Run[];totals:{sources:number;published_records:number;pending_reviews:number;imports_30d:number}};
@@ -159,7 +159,7 @@ export default function AdminPage({onExit}:{onExit:()=>void}){
      {(dashboard?.sources||[]).map(source=><article className="admin-source-card" key={source.source_key}>
       <div className="admin-source-top"><h3>{source.label}</h3><span className={source.current_version?"admin-status-pill ready":"admin-status-pill"}>{source.current_version?"V"+source.current_version+" PUBLICADA":"SEM PUBLICAÇÃO"}</span></div>
       <p>{source.source_kind==="products_pdf"?"Relação cadastral de produtos fumígenos":source.source_kind==="additives_pdf"?"Aditivos incluídos no Sistema Solicita":"Parâmetros e compostos definidos em norma"}</p>
-      <div className="admin-source-metrics"><span><strong>{count(source.current_record_count)}</strong> registros</span><span>Fonte: {dateLabel(source.source_updated_at)}</span><span>Checada: {dateLabel(source.last_checked_at)}</span></div>
+      <div className="admin-source-metrics"><span><strong>{count(source.current_record_count)}</strong> registros</span><span>Publicada: {dateLabel(source.source_updated_at)}</span><span>Detectada: {dateLabel(source.latest_detected_at)}</span></div>
       <div className="admin-source-actions"><button className="admin-button admin-button-soft" onClick={()=>syncSource(source.source_key)} disabled={Boolean(busy)}>{busy===source.source_key?"Consultando…":"↻ Verificar atualizações"}</button><a href={source.source_page_url} target="_blank" rel="noreferrer">Abrir fonte ↗</a></div>
      </article>)}
     </div>
