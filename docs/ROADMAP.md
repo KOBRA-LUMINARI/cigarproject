@@ -80,8 +80,8 @@ Nenhum módulo científico está pronto apenas porque a interface funciona. É n
 - [x] Implementar mapa corporal e timeline corpo/mente.
 - [x] Integrar referência FDA HPHC ao explorador de substâncias.
 - [x] Preparar manifesto e service worker PWA.
-- [ ] Validar typecheck e build.
+- [x] Validar typecheck e build via GitHub Actions.
 - [ ] Fazer revisão de conteúdo científico e acessibilidade.
-- [ ] Criar projeto Vercel e publicar preview.
+- [x] Criar projeto Vercel `folego` e publicar deployment de revisão protegido.
 - [ ] Testar instalação em Android e iOS.
 - [ ] Validar experiência com usuários antes de iniciar o app nativo.
