@@ -61,3 +61,14 @@ npm run build
 
 ## Critério de pronto
 A experiência deve funcionar em celular e desktop, completar a simulação, navegar pelo corpo, timeline e biblioteca, carregar os 111 registros avançados, passar typecheck/build e explicitar limites científicos e de privacidade.
+
+
+## Estado após a primeira publicação
+
+- O PR #1 foi integrado à `main`.
+- GitHub Actions validou typecheck e build do código do protótipo.
+- Projeto Vercel `folego` criado e conectado ao repositório, com root directory `apps/web`.
+- Primeiro deployment está em estado READY.
+- Deployment Protection por Vercel Authentication permanece ativa; o link de revisão compartilhável é temporário.
+- Não há domínio próprio conectado.
+- O conteúdo continua sendo protótipo educativo e precisa de revisão científica antes de divulgação ampla.
