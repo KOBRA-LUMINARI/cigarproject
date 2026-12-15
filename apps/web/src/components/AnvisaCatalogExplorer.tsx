@@ -84,8 +84,8 @@ export default function AnvisaCatalogExplorer(){
   {!loading&&error&&<div className="anvisa-empty">{error}</div>}
   {!loading&&!error&&!isReady&&<div className="anvisa-empty">A primeira importação precisa ser feita no painel administrativo. Depois da revisão e publicação, os registros aparecerão aqui automaticamente.</div>}
   {!loading&&!error&&isReady&&visibleRecords.length===0&&<div className="anvisa-empty">Nenhum registro corresponde à pesquisa ou ao grupo selecionado.</div>}
-  {!loading&&!error&&records.length>0&&<div className="anvisa-records">
-   {records.map(record=><article className="anvisa-record" key={record.recordKey}>
+  {!loading&&!error&&visibleRecords.length>0&&<div className="anvisa-records">
+   {visibleRecords.map(record=><article className="anvisa-record" key={record.recordKey}>
     <strong>{record.name}</strong>
     <span>{record.excerpt||(record.recordType==="additive_reference"?"Item "+record.sequence+" · "+(record.casNumber?"CAS "+record.casNumber:"CAS não informado na fonte"):[record.section,record.unit].filter(Boolean).join(" · ")||"Referência regulatória")}</span>
     <small>{source==="anvisa_additives"?"Listada no sistema Solicita":source==="anvisa_rdc896"?"Parâmetro do Anexo I — RDC 896/2024":"Contexto regulatório oficial"}</small>
