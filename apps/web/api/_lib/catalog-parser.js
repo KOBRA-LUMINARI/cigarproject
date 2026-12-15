@@ -299,7 +299,7 @@ export function parseRegulationHtml(html) {
     const match = line.match(/^\s*(\d{1,3})\.\s*(.+?)\s*\|\s*(.+?)\s*$/);
     if (!match) continue;
     const sequence = Number(match[1]);
-    const name = match[2].replace(/[¹²³]+/g, "").replace(/\s*,\s*,/g, ",").replace(/\s+/g, " ").trim();
+    const name = match[2].replace(/[¹²³]+/g, "").replace(/\s*,\s*$/g, "").replace(/\s+/g, " ").trim();
     const unit = match[3].trim();
     if (!name || !unit || !/(?:unidade|tabaco|mg\/|ug\/|ng\/|%)/i.test(unit)) continue;
     const sectionKey = slug(section);
