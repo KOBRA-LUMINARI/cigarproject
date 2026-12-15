@@ -80,6 +80,11 @@ export default async function handler(req, res) {
       const sequences = parsed.records.map((record) => record.sequence).filter(Number.isInteger);
       const withCas = parsed.records.filter((record) => record.casNumber).length;
       const uniqueCas = new Set(parsed.records.map((record) => record.casNumber).filter(Boolean)).size;
+      const productRecords = parsed.records.filter((record) => record.recordType === "registered_product");
+      const sectionCounts = parsed.records.reduce((counts, record) => {
+        if (record.section) counts[record.section] = (counts[record.section] || 0) + 1;
+        return counts;
+      }, {});
       const debugIndex = sourceKey === "anvisa_additives" ? pdfLines.findIndex((line) => /^952\./.test(line)) : -1;
       const debugLines = debugIndex >= 0 ? pdfLines.slice(Math.max(0, debugIndex - 6), debugIndex + 9).map((line, index) => ({ index: Math.max(0, debugIndex - 6) + index, line })) : [];
       return sendJson(res, 200, {
@@ -91,6 +96,16 @@ export default async function handler(req, res) {
         missingSequences: sourceKey === "anvisa_additives" ? Array.from({ length: 1047 }, (_, index) => index + 1).filter((number) => !sequences.includes(number)) : [],
         duplicateCasCount: withCas - uniqueCas,
         noCasCount: parsed.records.length - withCas,
+        sectionCounts,
+        productStats: productRecords.length ? {
+          withProcessNumber: productRecords.filter((record) => record.processNumber).length,
+          withoutProcessNumber: productRecords.filter((record) => !record.processNumber).length,
+          uniqueManufacturers: new Set(productRecords.map((record) => record.manufacturer).filter(Boolean)).size,
+          productTypes: productRecords.reduce((counts, record) => {
+            counts[record.productType] = (counts[record.productType] || 0) + 1;
+            return counts;
+          }, {})
+        } : null,
         pdfLinesNearMissing: debugLines,
         sha256: createHash("sha256").update(bytes).digest("hex"),
         sample: parsed.records.slice(0, 5).map((record) => ({
