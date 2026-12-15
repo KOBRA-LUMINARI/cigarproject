@@ -15,37 +15,86 @@ export default async function handler(req, res) {
     if (process.env.VERCEL_ENV !== "preview" || req.query.smoke !== process.env.FOLEGO_PARSER_SMOKE_TOKEN) {
       return sendJson(res, 404, { error: "Not found." }, "no-store");
     }
+    const smokeSources = {
+      anvisa_additives: {
+        label: "ANVISA — Aditivos no Solicita",
+        kind: "additives_pdf",
+        url: "https://www.gov.br/anvisa/pt-br/assuntos/tabaco/aditivos/arquivos/lista-de-aditivos_2020-08-21/@@display-file/file",
+        fallback: "2026-10-19"
+      },
+      anvisa_cigarettes: {
+        label: "ANVISA — Relação de cigarros",
+        kind: "products_pdf",
+        url: "https://www.gov.br/anvisa/pt-br/assuntos/tabaco/consulta-a-registro/arquivos/lista-de-cigarros/@@display-file/file",
+        fallback: "2026-12-07"
+      },
+      anvisa_other_products: {
+        label: "ANVISA — Charutos e demais derivados",
+        kind: "products_pdf",
+        url: "https://www.gov.br/anvisa/pt-br/assuntos/tabaco/consulta-a-registro/arquivos/Lista%20de%20Charutos%20e%20diversos/@@display-file/file",
+        fallback: "2026-12-07"
+      },
+      anvisa_rdc896: {
+        label: "ANVISA — RDC 896/2024, Anexo I",
+        kind: "regulation_html",
+        url: "https://anvisalegis.datalegis.net/action/ActionDatalegis.php?acao=abrirTextoAto&cod_menu=8542&cod_modulo=310&link=S&numeroAto=00000896&orgao=RDC%2FDC%2FANVISA%2FMS&seqAto=000&tipo=RDC&valorAno=2024",
+        fallback: "2024-08-27"
+      },
+      anvisa_additive_regulation: {
+        label: "ANVISA — Regulamentação de aditivos",
+        kind: "regulation_context",
+        url: "https://www.gov.br/anvisa/pt-br/assuntos/tabaco/aditivos/regulamentacao",
+        fallback: "2025-02-04"
+      }
+    };
+    const sourceKey = typeof req.query.source === "string" ? req.query.source : "anvisa_additives";
+    const source = smokeSources[sourceKey];
+    if (!source) return sendJson(res, 400, { error: "Fonte de teste desconhecida." }, "no-store");
     try {
-      const sourceUrl = "https://www.gov.br/anvisa/pt-br/assuntos/tabaco/aditivos/arquivos/lista-de-aditivos_2020-08-21/@@display-file/file";
-      const response = await fetch(sourceUrl, {
+      const response = await fetch(source.url, {
         redirect: "follow",
-        headers: { "User-Agent": "FOLEGO-CatalogBot/1.0", "Accept": "application/pdf" },
+        headers: { "User-Agent": "FOLEGO-CatalogBot/1.0", "Accept": source.kind.endsWith("_pdf") ? "application/pdf" : "text/html" },
         signal: AbortSignal.timeout(45000)
       });
       if (!response.ok) throw new Error("A ANVISA respondeu HTTP " + response.status + ".");
       const finalUrl = new URL(response.url);
-      if (finalUrl.hostname !== "www.gov.br") throw new Error("O redirecionamento saiu do domínio oficial.");
-      const bytes = Buffer.from(await response.arrayBuffer());
-      if (bytes.length > MAX_BYTES || bytes.length < 8 || bytes.subarray(0, 4).toString("ascii") !== "%PDF") {
-        throw new Error("O arquivo retornado não é um PDF válido ou excede o limite.");
+      if (!["www.gov.br", "anvisalegis.datalegis.net"].includes(finalUrl.hostname)) {
+        throw new Error("O redirecionamento saiu dos domínios oficiais permitidos.");
       }
-      const pdfLines = await extractPdfLines(bytes);
-      const parsed = await parseSourceDocument("additives_pdf", bytes, "anvisa_additives", "2026-10-19");
-      const debugIndex = pdfLines.findIndex((line) => /^952\./.test(line));
+      const bytes = Buffer.from(await response.arrayBuffer());
+      if (bytes.length > MAX_BYTES || bytes.length < 8) throw new Error("O documento está vazio ou excede o limite.");
+      if (source.kind.endsWith("_pdf") && bytes.subarray(0, 4).toString("ascii") !== "%PDF") {
+        throw new Error("O arquivo retornado não é um PDF válido.");
+      }
+      const pdfLines = source.kind.endsWith("_pdf") ? await extractPdfLines(bytes) : [];
+      const parsed = await parseSourceDocument(source.kind, bytes, sourceKey, source.fallback);
+      const sequences = parsed.records.map((record) => record.sequence).filter(Number.isInteger);
+      const withCas = parsed.records.filter((record) => record.casNumber).length;
+      const uniqueCas = new Set(parsed.records.map((record) => record.casNumber).filter(Boolean)).size;
+      const debugIndex = sourceKey === "anvisa_additives" ? pdfLines.findIndex((line) => /^952\./.test(line)) : -1;
       const debugLines = debugIndex >= 0 ? pdfLines.slice(Math.max(0, debugIndex - 6), debugIndex + 9).map((line, index) => ({ index: Math.max(0, debugIndex - 6) + index, line })) : [];
       return sendJson(res, 200, {
         ok: true,
-        source: "ANVISA — Lista de Aditivos incluídos no Sistema Solicita",
+        source: source.label,
         sourceUpdatedAt: parsed.sourceUpdatedAt,
         recordCount: parsed.records.length,
-        sequenceCount: new Set(parsed.records.map((record) => record.sequence)).size,
-        missingSequences: Array.from({ length: 1047 }, (_, index) => index + 1).filter((number) => !parsed.records.some((record) => record.sequence === number)),
+        sequenceCount: new Set(sequences).size,
+        missingSequences: sourceKey === "anvisa_additives" ? Array.from({ length: 1047 }, (_, index) => index + 1).filter((number) => !sequences.includes(number)) : [],
+        duplicateCasCount: withCas - uniqueCas,
+        noCasCount: parsed.records.length - withCas,
         pdfLinesNearMissing: debugLines,
-        duplicateCasCount: parsed.records.length - new Set(parsed.records.map((record) => record.casNumber).filter(Boolean)).size,
-        noCasCount: parsed.records.filter((record) => !record.casNumber).length,
         sha256: createHash("sha256").update(bytes).digest("hex"),
-        first: parsed.records.slice(0, 3).map((record) => ({ sequence: record.sequence, name: record.name, casNumber: record.casNumber })),
-        last: parsed.records.slice(-5).map((record) => ({ sequence: record.sequence, name: record.name, casNumber: record.casNumber }))
+        sample: parsed.records.slice(0, 5).map((record) => ({
+          sequence: record.sequence,
+          name: record.name,
+          casNumber: record.casNumber,
+          productType: record.productType,
+          manufacturer: record.manufacturer,
+          processNumber: record.processNumber,
+          section: record.section,
+          unit: record.unit,
+          excerpt: record.excerpt
+        }))
       }, "no-store");
     } catch (error) {
       return sendJson(res, 502, { error: String(error?.message || "Falha no teste do parser.").slice(0, 800) }, "no-store");
