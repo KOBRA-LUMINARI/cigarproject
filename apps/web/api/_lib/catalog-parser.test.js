@@ -67,3 +67,21 @@ test("preserves distinct official additive rows even when CAS numbers repeat", (
   assert.equal(records.length, 2);
   assert.notEqual(records[0].recordKey, records[1].recordKey);
 });
+
+test("reconstructs additive names split around their CAS number in PDF text", () => {
+  const records = parseAdditives([
+    "951. PULEGONA 89-82-7",
+    "RESINA ALQUÍDICA DE ÓLEO DE LINHAÇA-ÁCIDO ISOFTÁLICO-PENTAERITRITOL-TRIMETILO PROPANO",
+    "952. 68309-48-8",
+    "(ALQUÍDO DE LINHAÇA)",
+    "RESINA ALQUÍDICA DE ÓLEO DE LINHAÇA-ÁCIDO ISOFTÁLICO-TRIMETILO PROPANO (ALQUÍDO DE",
+    "953. 67700-81-6",
+    "LINHAÇA)",
+    "954. RESINA ALQUÍDICA DE ÓLEO DE LINHAÇA-ÓLEO DE SOJA-ÁCIDO ISOFTÁLICO-TRIMETILO PROPANO 63148-69-6"
+  ]);
+  assert.deepEqual(records.map(record => record.sequence), [951, 952, 953, 954]);
+  assert.match(records[1].name, /RESINA ALQUÍDICA DE ÓLEO DE LINHAÇA/);
+  assert.match(records[2].name, /RESINA ALQUÍDICA DE ÓLEO DE LINHAÇA/);
+  assert.equal(records[1].casNumber, "68309-48-8");
+  assert.equal(records[2].casNumber, "67700-81-6");
+});
