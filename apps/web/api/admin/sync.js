@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { getDb } from "../_lib/db.js";
 import { requireAdmin } from "../_lib/auth.js";
-import { parseSourceDocument, extractPdfLines, diffCatalogRecords } from "../_lib/catalog-parser.js";
+import { parseSourceDocument, extractPdfLines, htmlToLines, diffCatalogRecords } from "../_lib/catalog-parser.js";
 import { readBody, sameOrigin, sendJson, methodNotAllowed } from "../_lib/http.js";
 
 export const config = { maxDuration: 60 };
@@ -67,6 +67,8 @@ export default async function handler(req, res) {
         throw new Error("O arquivo retornado não é um PDF válido.");
       }
       const pdfLines = source.kind.endsWith("_pdf") ? await extractPdfLines(bytes) : [];
+      const htmlLines = source.kind === "regulation_html" ? htmlToLines(bytes.toString("utf8")) : [];
+      const htmlMarker = htmlLines.findIndex((line) => line.toLocaleUpperCase("pt-BR").includes("PARAM"));
       const parsed = await parseSourceDocument(source.kind, bytes, sourceKey, source.fallback);
       const sequences = parsed.records.map((record) => record.sequence).filter(Number.isInteger);
       const withCas = parsed.records.filter((record) => record.casNumber).length;
@@ -83,6 +85,9 @@ export default async function handler(req, res) {
         duplicateCasCount: withCas - uniqueCas,
         noCasCount: parsed.records.length - withCas,
         pdfLinesNearMissing: debugLines,
+        contentType: response.headers.get("content-type"),
+        htmlLineCount: htmlLines.length,
+        htmlLineSample: source.kind === "regulation_html" ? htmlLines.slice(Math.max(0, htmlMarker - 3), htmlMarker + 90) : [],
         sha256: createHash("sha256").update(bytes).digest("hex"),
         sample: parsed.records.slice(0, 5).map((record) => ({
           sequence: record.sequence,
