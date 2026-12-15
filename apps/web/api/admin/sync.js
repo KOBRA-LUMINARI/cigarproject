@@ -29,7 +29,9 @@ export default async function handler(req, res) {
       if (bytes.length > MAX_BYTES || bytes.length < 8 || bytes.subarray(0, 4).toString("ascii") !== "%PDF") {
         throw new Error("O arquivo retornado não é um PDF válido ou excede o limite.");
       }
+      const pdfLines = await extractPdfLines(bytes);
       const parsed = await parseSourceDocument("additives_pdf", bytes, "anvisa_additives", "2026-10-19");
+      const debugLines = pdfLines.filter((line) => /95[0-4]\./.test(line)).slice(0, 20);
       return sendJson(res, 200, {
         ok: true,
         source: "ANVISA — Lista de Aditivos incluídos no Sistema Solicita",
@@ -37,6 +39,7 @@ export default async function handler(req, res) {
         recordCount: parsed.records.length,
         sequenceCount: new Set(parsed.records.map((record) => record.sequence)).size,
         missingSequences: Array.from({ length: 1047 }, (_, index) => index + 1).filter((number) => !parsed.records.some((record) => record.sequence === number)),
+        pdfLinesNearMissing: debugLines,
         duplicateCasCount: parsed.records.length - new Set(parsed.records.map((record) => record.casNumber).filter(Boolean)).size,
         noCasCount: parsed.records.filter((record) => !record.casNumber).length,
         sha256: createHash("sha256").update(bytes).digest("hex"),
