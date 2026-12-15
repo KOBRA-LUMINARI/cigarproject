@@ -43,7 +43,7 @@ A RDC 896/2024 contém 49 parâmetros/compostos para a corrente primária, 47 pa
 - Branches de banco separadas para Production e Preview.
 - Fontes limitadas a `www.gov.br` e `anvisalegis.datalegis.net`.
 - Limite de 20 MB por documento.
-- PDFs processados com `pdfjs-dist`; HTML regulatório extraído por tabela/seção.
+- PDFs processados com `pdfjs-dist` no build Node legacy e polyfills `@napi-rs/canvas` para `DOMMatrix`, `ImageData` e `Path2D`; HTML regulatório extraído por tabela/seção.
 - SHA-256 para identificar o documento obtido.
 - Cada importação é gravada como `pending_review` com contagem e diff.
 - Publicação somente após ação explícita do administrador.
