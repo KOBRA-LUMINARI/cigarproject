@@ -180,7 +180,7 @@ export function normalizeProductType(value) {
   return aliases[key] || String(value).trim();
 }
 
-function parseProducts(lines, sourceKey) {
+export function parseProducts(lines, sourceKey) {
   const records = [];
   let company = null;
   let cnpj = null;
