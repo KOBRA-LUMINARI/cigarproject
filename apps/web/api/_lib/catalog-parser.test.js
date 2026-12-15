@@ -91,7 +91,7 @@ test("parses RDC 896 Annex I tables across the three regulatory sections", () =>
     "<h2>ANEXO I</h2>",
     "<p>PARÂMETROS E COMPOSTOS PRESENTES NAS CORRENTES PRIMÁRIAS, SECUNDÁRIA E NO TABACO TOTAL</p>",
     "<h3>I - Parâmetros e Compostos Presentes na Corrente Primária¹</h3>",
-    "<table><tr><th>Compostos</th><th>Unidade</th></tr><tr><td>1. Alcatrão² , ³</td><td>mg/unidade</td></tr></table>",
+    "<table><tr><th>Compostos</th><th>Unidade</th></tr><tr><td><p>1. Alcatrão&sup2; , &sup3;</p></td><td><p>mg/unidade</p></td></tr></table>",
     "<h3>II - Compostos Presentes na Corrente Secundária¹</h3>",
     "<table><tr><td>1. Nicotina²</td><td>mg/unidade</td></tr></table>",
     "<h3>III - Parâmetro e Compostos Presentes no Tabaco Total¹</h3>",
