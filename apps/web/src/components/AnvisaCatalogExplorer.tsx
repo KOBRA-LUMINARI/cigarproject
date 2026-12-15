@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 
 type Source={source_key:string;label:string;source_updated_at:string|null;last_published_at:string|null;current_version:number;current_record_count:number};
-type RecordItem={recordKey:string;recordType:string;name:string;casNumber?:string|null;unit?:string|null;section?:string|null;sourceNote?:string|null;excerpt?:string|null};
+type RecordItem={recordKey:string;recordType:string;name:string;casNumber?:string|null;sequence?:number|null;unit?:string|null;section?:string|null;sourceNote?:string|null;excerpt?:string|null};
 type ResponseData={sources:Source[];records:RecordItem[];pagination:{total:number;limit:number;offset:number;hasMore:boolean};notice:string};
 
 const SOURCE_OPTIONS=[
@@ -21,6 +21,7 @@ function dateLabel(value:string|null|undefined){
 export default function AnvisaCatalogExplorer(){
  const [source,setSource]=useState("anvisa_additives");
  const [query,setQuery]=useState("");
+ const [sectionFilter,setSectionFilter]=useState("all");
  const [records,setRecords]=useState<RecordItem[]>([]);
  const [sources,setSources]=useState<Source[]>([]);
  const [total,setTotal]=useState(0);
@@ -31,7 +32,7 @@ export default function AnvisaCatalogExplorer(){
  async function load(nextOffset=0,append=false,term=query){
   setLoading(true);setError("");
   try{
-   const params=new URLSearchParams({source,limit:"40",offset:String(nextOffset)});
+   const params=new URLSearchParams({source,limit:source==="anvisa_rdc896"?"300":"40",offset:String(nextOffset)});
    if(term.trim())params.set("q",term.trim());
    const response=await fetch("/api/catalog?"+params.toString());
    const payload=await response.json() as ResponseData|{error?:string};
@@ -45,11 +46,13 @@ export default function AnvisaCatalogExplorer(){
   finally{setLoading(false);}
  }
 
- useEffect(()=>{void load(0,false,"");},[source]);
+ useEffect(()=>{setSectionFilter("all");void load(0,false,"");},[source]);
 
  const active=SOURCE_OPTIONS.find(item=>item.key===source)!;
  const published=sources[0];
  const isReady=Boolean(published&&published.current_version>0);
+ const sectionCounts=records.reduce((counts,record)=>{if(record.section)counts[record.section]=(counts[record.section]||0)+1;return counts;},{} as Record<string,number>);
+ const visibleRecords=source==="anvisa_rdc896"&&sectionFilter!=="all"?records.filter(record=>record.section===sectionFilter):records;
  return <section className="anvisa-catalog-panel">
   <div className="anvisa-catalog-head">
    <div>
@@ -67,6 +70,12 @@ export default function AnvisaCatalogExplorer(){
    <input value={query} onChange={event=>setQuery(event.target.value)} placeholder={source==="anvisa_additives"?"Buscar aditivo ou número CAS":"Buscar composto, parâmetro ou unidade"} aria-label="Pesquisar no catálogo da ANVISA"/>
    <button type="submit">Pesquisar</button>
   </form>
+  {source==="anvisa_rdc896"&&<div className="anvisa-tabs anvisa-section-filter" aria-label="Filtrar por grupo regulatório">
+   <button type="button" className={sectionFilter==="all"?"anvisa-tab active":"anvisa-tab"} onClick={()=>setSectionFilter("all")}>Todos · {records.length}</button>
+   <button type="button" className={sectionFilter==="Corrente primária"?"anvisa-tab active":"anvisa-tab"} onClick={()=>setSectionFilter("Corrente primária")}>Corrente primária · {sectionCounts["Corrente primária"]||0}</button>
+   <button type="button" className={sectionFilter==="Corrente secundária"?"anvisa-tab active":"anvisa-tab"} onClick={()=>setSectionFilter("Corrente secundária")}>Corrente secundária · {sectionCounts["Corrente secundária"]||0}</button>
+   <button type="button" className={sectionFilter==="Tabaco total"?"anvisa-tab active":"anvisa-tab"} onClick={()=>setSectionFilter("Tabaco total")}>Tabaco total · {sectionCounts["Tabaco total"]||0}</button>
+  </div>}
   <div className="anvisa-meta">
    <span>{isReady?countLabel(total):"Aguardando primeira publicação"}</span>
    <span>{published?"Fonte atualizada em "+dateLabel(published.source_updated_at)+" · versão "+published.current_version:"Fonte oficial ainda não sincronizada"}</span>
@@ -78,7 +87,7 @@ export default function AnvisaCatalogExplorer(){
   {!loading&&!error&&records.length>0&&<div className="anvisa-records">
    {records.map(record=><article className="anvisa-record" key={record.recordKey}>
     <strong>{record.name}</strong>
-    <span>{record.excerpt|| (record.casNumber?"CAS "+record.casNumber:[record.section,record.unit].filter(Boolean).join(" · ")||"Referência regulatória")}</span>
+    <span>{record.excerpt||(record.recordType==="additive_reference"?"Item "+record.sequence+" · "+(record.casNumber?"CAS "+record.casNumber:"CAS não informado na fonte"):[record.section,record.unit].filter(Boolean).join(" · ")||"Referência regulatória")}</span>
     <small>{source==="anvisa_additives"?"Listada no sistema Solicita":source==="anvisa_rdc896"?"Parâmetro do Anexo I — RDC 896/2024":"Contexto regulatório oficial"}</small>
    </article>)}
   </div>}
