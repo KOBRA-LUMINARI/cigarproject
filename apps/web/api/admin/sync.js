@@ -68,7 +68,7 @@ export default async function handler(req, res) {
         throw new Error("O arquivo retornado não é um PDF válido.");
       }
       const pdfLines = source.kind.endsWith("_pdf") ? await extractPdfLines(bytes) : [];
-      const htmlLines = source.kind === "regulation_html" ? htmlToLines(bytes.toString("utf8")) : [];
+      const htmlLines = source.kind === "regulation_html" ? htmlToLines(new TextDecoder("iso-8859-1").decode(bytes)) : [];
       const htmlMarker = htmlLines.findIndex((line) => line.toLocaleUpperCase("pt-BR").includes("PARÂMETROS E COMPOSTOS PRESENTES NAS CORRENTES PRIMÁRIAS"));
       debugInfo = {
         contentType: response.headers.get("content-type"),
