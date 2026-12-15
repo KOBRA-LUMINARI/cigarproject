@@ -1,4 +1,7 @@
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const MONTHS = {
   JANEIRO: "01", FEVEREIRO: "02", MARÇO: "03", MARCO: "03", ABRIL: "04",
@@ -31,6 +34,9 @@ export async function extractPdfLines(bytes) {
   globalThis.ImageData ||= canvas.ImageData;
   globalThis.Path2D ||= canvas.Path2D;
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const require = createRequire(import.meta.url);
+  const pdfjsEntry = require.resolve("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(join(dirname(pdfjsEntry), "pdf.worker.mjs")).href;
   const document = await pdfjs.getDocument({
     data: new Uint8Array(bytes),
     useSystemFonts: true,
