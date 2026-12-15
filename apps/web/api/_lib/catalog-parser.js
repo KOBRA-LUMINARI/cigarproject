@@ -91,7 +91,7 @@ export function parseAdditives(lines) {
     const name = (casMatch ? pending.value.slice(0, casMatch.index) : pending.value).replace(/\s+/g, " ").trim();
     if (name.length >= 2) {
       records.push({
-        recordKey: `anvisa:additives:${pending.number}`,
+        recordKey: \`anvisa:additives:\${pending.number}\`,
         recordType: "additive_reference",
         name,
         casNumber: casMatch ? casMatch[0] : null,
@@ -108,14 +108,29 @@ export function parseAdditives(lines) {
     pending = { number: Number(number), value: value.trim() };
     if (CAS_RE.test(pending.value)) flush();
   };
-  for (const line of lines) {
-    const starts = [...String(line).matchAll(/(?:^|\s)(\d{1,4})\.\s+/g)];
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = String(lines[lineIndex]);
+    const starts = [...line.matchAll(/(?:^|\s)(\d{1,4})\.\s+/g)];
     if (starts.length) {
       for (let index = 0; index < starts.length; index += 1) {
         const current = starts[index];
         const valueStart = current.index + current[0].length;
         const valueEnd = starts[index + 1]?.index ?? line.length;
-        startRecord(current[1], line.slice(valueStart, valueEnd));
+        let value = line.slice(valueStart, valueEnd).trim();
+        const casOnly = value.match(/^(\d{2,7}-\d{2}-\d)\s*$/);
+        if (casOnly) {
+          const previous = String(lines[lineIndex - 1] || "").trim();
+          const next = String(lines[lineIndex + 1] || "").trim();
+          const previousIsNumbered = /^\d{1,4}\.\s+/.test(previous);
+          const nextIsNumbered = /^\d{1,4}\.\s+/.test(next);
+          const prefix = !previousIsNumbered && previous.length > 10 ? previous : "";
+          const suffixLooksLikeContinuation = next && !nextIsNumbered &&
+            (next.startsWith("(") || next.length <= 20 || next.endsWith(")"));
+          const suffix = suffixLooksLikeContinuation ? next : "";
+          value = [prefix, casOnly[1], suffix].filter(Boolean).join(" ");
+          if (suffix) lineIndex += 1;
+        }
+        startRecord(current[1], value);
       }
       continue;
     }
