@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePortugueseDate, parseSourceDocument, parseAdditives, parseRegulationHtml, diffCatalogRecords } from "./catalog-parser.js";
+import { parsePortugueseDate, parseSourceDocument, parseAdditives, parseRegulationHtml, parseProducts, diffCatalogRecords } from "./catalog-parser.js";
 
 test("reads numeric ANVISA publication dates", () => {
   assert.equal(parsePortugueseDate("RELAÇÃO DE ADITIVOS (ATUALIZADA EM 19/10/2026)"), "2026-10-19");
@@ -102,4 +102,18 @@ test("parses RDC 896 Annex I tables across the three regulatory sections", () =>
   assert.equal(records.length, 3);
   assert.deepEqual(records.map(record => record.section), ["Corrente primária", "Corrente secundária", "Tabaco total"]);
   assert.equal(records[0].name, "Alcatrão");
+});
+
+test("normalizes registered product names, types, packaging and process numbers", () => {
+  const records = parseProducts([
+    "1. BRIX SPECIAL TABACO BLEND LTDA",
+    "CNPJ: 12.345.678/0001-90",
+    "1. GRIFFE BLUE (cigarro com filtro) - embalagens primárias maço e box.",
+    "25351.125913/2022-01"
+  ], "anvisa_cigarettes");
+  assert.equal(records.length, 1);
+  assert.equal(records[0].name, "GRIFFE BLUE");
+  assert.equal(records[0].productType, "Cigarro com filtro");
+  assert.equal(records[0].processNumber, "25351.125913/2022-01");
+  assert.equal(records[0].manufacturer, "BRIX SPECIAL TABACO BLEND LTDA");
 });
