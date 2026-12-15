@@ -63,3 +63,10 @@ Fundação documental concluída e primeiro protótipo web responsivo integrado 
 - Simulação educativa, painel de jornada, mapa corporal, timeline corpo/mente e biblioteca de substâncias.
 - PWA inicial para instalação e uso básico offline.
 - Sem login e sem persistência de dados pessoais nesta fase.
+
+
+## Catálogo brasileiro ANVISA e administração
+
+- [Arquitetura, fontes, segurança e fluxo de publicação](docs/ANVISA_CATALOG_ADMIN.md)
+- Acesso administrativo em `/#/admin`.
+- Importações ficam em revisão; não são publicadas automaticamente.

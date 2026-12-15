@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "npm run dev --workspace @folego/web",
     "build": "npm run build --workspace @folego/web",
-    "typecheck": "npm run typecheck --workspace @folego/web"
+    "typecheck": "npm run typecheck --workspace @folego/web",
+    "test:api": "npm run test:api --workspace @folego/web",
+    "postinstall": "npm run copy:pdf-worker --workspace @folego/web"
   },
   "engines": {
     "node": ">=20.19.0"

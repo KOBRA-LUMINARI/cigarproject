@@ -227,3 +227,14 @@ Este seed não é uma lista completa das mais de 7.000 substâncias da fumaça, 
 ## 13. Mapeamento inicial por categoria e nível de apresentação
 
 O arquivo data/reference/fda_hphc_category_map.csv associa cada um dos 111 IDs da referência FDA a uma categoria de navegação química e a um nível de apresentação (featured/advanced). Esse mapeamento é editorial e provisório; precisa de revisão por toxicologista antes de publicação. A classificação de perigo original da FDA permanece no CSV de referência, separada da categoria química de navegação.
+
+
+## 9. Fontes regulatórias brasileiras (ANVISA)
+
+O FÔLEGO mantém fontes brasileiras separadas por natureza documental. Consulte [ANVISA_CATALOG_ADMIN.md](ANVISA_CATALOG_ADMIN.md) para URLs, datas identificadas, pipeline e limitações.
+
+- Relações cadastrais de marcas: contexto de produto e empresa, não composição química completa por marca.
+- Relação de aditivos incluídos no Sistema Solicita: referência do sistema de peticionamento, não confirmação de uso, concentração, segurança ou aprovação em uma marca.
+- RDC 896/2024, Anexo I: parâmetros e compostos sujeitos a declaração/análise conforme tipo de produto; não fornece resultados laboratoriais individuais.
+
+A interface deve manter estas classes separadas de compostos encontrados em fumaça, ingredientes declarados e substâncias formadas na combustão.
