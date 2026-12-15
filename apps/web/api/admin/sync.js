@@ -11,6 +11,37 @@ const MAX_BYTES = 20 * 1024 * 1024;
 const PARSER_VERSION = "2026.12.14.1";
 
 export default async function handler(req, res) {
+  if (req.method === "GET") {
+    if (process.env.VERCEL_ENV !== "preview" || req.query.smoke !== process.env.FOLEGO_PARSER_SMOKE_TOKEN) {
+      return sendJson(res, 404, { error: "Not found." }, "no-store");
+    }
+    try {
+      const sourceUrl = "https://www.gov.br/anvisa/pt-br/assuntos/tabaco/aditivos/arquivos/lista-de-aditivos_2020-08-21/@@display-file/file";
+      const response = await fetch(sourceUrl, {
+        redirect: "follow",
+        headers: { "User-Agent": "FOLEGO-CatalogBot/1.0", "Accept": "application/pdf" },
+        signal: AbortSignal.timeout(45000)
+      });
+      if (!response.ok) throw new Error("A ANVISA respondeu HTTP " + response.status + ".");
+      const finalUrl = new URL(response.url);
+      if (finalUrl.hostname !== "www.gov.br") throw new Error("O redirecionamento saiu do domínio oficial.");
+      const bytes = Buffer.from(await response.arrayBuffer());
+      if (bytes.length > MAX_BYTES || bytes.length < 8 || bytes.subarray(0, 4).toString("ascii") !== "%PDF") {
+        throw new Error("O arquivo retornado não é um PDF válido ou excede o limite.");
+      }
+      const parsed = await parseSourceDocument("additives_pdf", bytes, "anvisa_additives", "2026-10-19");
+      return sendJson(res, 200, {
+        ok: true,
+        source: "ANVISA — Lista de Aditivos incluídos no Sistema Solicita",
+        sourceUpdatedAt: parsed.sourceUpdatedAt,
+        recordCount: parsed.records.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+        sample: parsed.records.slice(0, 5).map((record) => ({ name: record.name, casNumber: record.casNumber }))
+      }, "no-store");
+    } catch (error) {
+      return sendJson(res, 502, { error: String(error?.message || "Falha no teste do parser.").slice(0, 800) }, "no-store");
+    }
+  }
   if (req.method !== "POST") return methodNotAllowed(res, ["POST"]);
   if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origem não autorizada." });
   const session = requireAdmin(req, res);
