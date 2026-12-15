@@ -241,6 +241,9 @@ function decodeHtml(value) {
     .replace(/&uacute;/gi, "ú")
     .replace(/&uuml;/gi, "ü")
     .replace(/&ccedil;/gi, "ç")
+    .replace(/&sup1;/gi, "¹")
+    .replace(/&sup2;/gi, "²")
+    .replace(/&sup3;/gi, "³")
     .replace(/&ordm;/gi, "º")
     .replace(/&ordf;/gi, "ª")
     .replace(/&deg;/gi, "°")
@@ -287,33 +290,77 @@ export function parseRegulationHtml(html) {
     }
   }
   if (start < 0 || end < 0) throw new Error("Não foi possível delimitar o Anexo I da RDC 896/2024.");
+
   let section = "Corrente primária";
   const records = [];
+  let pending = null;
+  const flush = () => {
+    if (!pending || !pending.unit) {
+      pending = null;
+      return;
+    }
+    const name = pending.name.replace(/[¹²³]+/g, "").replace(/\s*,\s*$/g, "").replace(/\s+/g, " ").trim();
+    const unit = pending.unit.trim();
+    if (name && /(?:unidade|tabaco|mg\/|ug\/|ng\/|%)/i.test(unit)) {
+      records.push({
+        recordKey: "rdc896:" + slug(pending.section) + ":" + pending.sequence,
+        recordType: "regulatory_analyte_reference",
+        name,
+        sequence: pending.sequence,
+        section: pending.section,
+        unit,
+        status: "parameter_required_by_rdc_896",
+        sourceNote: "Parâmetro/composto listado no Anexo I da RDC 896/2024. A norma exige declaração e análise conforme o tipo de produto; esta referência não fornece o resultado de uma marca."
+      });
+    }
+    pending = null;
+  };
+
   for (const originalLine of lines.slice(start, end)) {
     const normalized = normalizeText(originalLine);
-    if (/^II\s*[-–—]\s*COMPOSTOS PRESENTES NA CORRENTE SECUNDARIA/.test(normalized)) section = "Corrente secundária";
-    else if (/^III\s*[-–—]\s*PARAMETRO E COMPOSTOS PRESENTES NO TABACO TOTAL/.test(normalized)) section = "Tabaco total";
-    else if (/^I\s*[-–—]\s*PARAMETROS E COMPOSTOS PRESENTES NA CORRENTE PRIMARIA/.test(normalized)) section = "Corrente primária";
+    if (/^II\s*[-–—]\s*COMPOSTOS PRESENTES NA CORRENTE SECUNDARIA/.test(normalized)) {
+      flush();
+      section = "Corrente secundária";
+      continue;
+    }
+    if (/^III\s*[-–—]\s*PARAMETRO E COMPOSTOS PRESENTES NO TABACO TOTAL/.test(normalized)) {
+      flush();
+      section = "Tabaco total";
+      continue;
+    }
+    if (/^I\s*[-–—]\s*PARAMETROS E COMPOSTOS PRESENTES NA CORRENTE PRIMARIA/.test(normalized)) {
+      flush();
+      section = "Corrente primária";
+      continue;
+    }
 
     const line = originalLine.replace(/^\|/, "").replace(/\|$/, "").trim();
-    const match = line.match(/^\s*(\d{1,3})\.\s*(.+?)\s*\|\s*(.+?)\s*$/);
-    if (!match) continue;
-    const sequence = Number(match[1]);
-    const name = match[2].replace(/[¹²³]+/g, "").replace(/\s*,\s*$/g, "").replace(/\s+/g, " ").trim();
-    const unit = match[3].trim();
-    if (!name || !unit || !/(?:unidade|tabaco|mg\/|ug\/|ng\/|%)/i.test(unit)) continue;
-    const sectionKey = slug(section);
-    records.push({
-      recordKey: "rdc896:" + sectionKey + ":" + sequence,
-      recordType: "regulatory_analyte_reference",
-      name,
-      sequence,
-      section,
-      unit,
-      status: "parameter_required_by_rdc_896",
-      sourceNote: "Parâmetro/composto listado no Anexo I da RDC 896/2024. A norma exige declaração e análise conforme o tipo de produto; esta referência não fornece o resultado de uma marca."
-    });
+    if (!line || line === "|") continue;
+
+    const inline = line.match(/^\s*(\d{1,3})\.\s*(.+?)\s*\|\s*(.+?)\s*$/);
+    if (inline) {
+      flush();
+      pending = { sequence: Number(inline[1]), name: inline[2], unit: inline[3], section };
+      flush();
+      continue;
+    }
+
+    const rowStart = line.match(/^\s*(\d{1,3})\.\s*(.+?)\s*$/);
+    if (rowStart) {
+      flush();
+      pending = { sequence: Number(rowStart[1]), name: rowStart[2], unit: null, section };
+      continue;
+    }
+
+    if (!pending) continue;
+    if (/(?:unidade|tabaco|mg\/|ug\/|ng\/|%)/i.test(line) && line.length < 80) {
+      pending.unit = line;
+      flush();
+    } else {
+      pending.name += " " + line;
+    }
   }
+  flush();
   return records;
 }
 
@@ -342,7 +389,7 @@ export async function parseSourceDocument(sourceKind, bytes, sourceKey, fallback
   }
 
   if (sourceKind === "regulation_html") {
-    const html = Buffer.from(bytes).toString("utf8");
+    const html = new TextDecoder("iso-8859-1").decode(Buffer.from(bytes));
     const records = parseRegulationHtml(html);
     if (records.length < 200) throw new Error(`A leitura da RDC retornou apenas ${records.length} parâmetros; importação bloqueada para revisão do parser.`);
     return { records, sourceUpdatedAt: fallbackDate || "2024-08-27" };
