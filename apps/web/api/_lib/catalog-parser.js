@@ -82,7 +82,7 @@ function slug(value) {
   return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
 }
 
-function parseAdditives(lines) {
+export function parseAdditives(lines) {
   const records = [];
   let pending = null;
   const flush = () => {
@@ -91,7 +91,7 @@ function parseAdditives(lines) {
     const name = (casMatch ? pending.value.slice(0, casMatch.index) : pending.value).replace(/\s+/g, " ").trim();
     if (name.length >= 2) {
       records.push({
-        recordKey: casMatch ? `cas:${casMatch[0]}` : `additive:${slug(name)}:${pending.number}`,
+        recordKey: `anvisa:additives:${pending.number}`,
         recordType: "additive_reference",
         name,
         casNumber: casMatch ? casMatch[0] : null,
@@ -103,12 +103,20 @@ function parseAdditives(lines) {
     }
     pending = null;
   };
+  const startRecord = (number, value) => {
+    flush();
+    pending = { number: Number(number), value: value.trim() };
+    if (CAS_RE.test(pending.value)) flush();
+  };
   for (const line of lines) {
-    const match = line.match(/^\s*(\d{1,4})\.\s*(.+)$/);
-    if (match) {
-      flush();
-      pending = { number: Number(match[1]), value: match[2] };
-      if (CAS_RE.test(pending.value)) flush();
+    const starts = [...String(line).matchAll(/(?:^|\s)(\d{1,4})\.\s+/g)];
+    if (starts.length) {
+      for (let index = 0; index < starts.length; index += 1) {
+        const current = starts[index];
+        const valueStart = current.index + current[0].length;
+        const valueEnd = starts[index + 1]?.index ?? line.length;
+        startRecord(current[1], line.slice(valueStart, valueEnd));
+      }
       continue;
     }
     if (pending) {
