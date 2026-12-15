@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     if (sourceKey && !sources.length) return sendJson(res, 404, { error: "Fonte pública não encontrada." }, "no-store");
     const allRecords = sources.flatMap((source) => Array.isArray(source.records) ? source.records.map((record) => ({ ...record, sourceKey: source.source_key, sourceLabel: source.label })) : []);
     const filtered = query
-      ? allRecords.filter((record) => [record.name,record.casNumber,record.unit,record.section,record.category,record.sourceNote].join(" ").toLocaleLowerCase("pt-BR").includes(query))
+      ? allRecords.filter((record) => [record.name,record.casNumber,record.unit,record.section,record.category,record.sourceNote,record.excerpt].join(" ").toLocaleLowerCase("pt-BR").includes(query))
       : allRecords;
     const pageRecords = filtered.slice(offset, offset + limit);
     const publicSources = sources.map(({ records, ...source }) => source);
