@@ -50,6 +50,7 @@ export default async function handler(req, res) {
     const sourceKey = typeof req.query.source === "string" ? req.query.source : "anvisa_additives";
     const source = smokeSources[sourceKey];
     if (!source) return sendJson(res, 400, { error: "Fonte de teste desconhecida." }, "no-store");
+    let debugInfo = {};
     try {
       const response = await fetch(source.url, {
         redirect: "follow",
@@ -69,6 +70,12 @@ export default async function handler(req, res) {
       const pdfLines = source.kind.endsWith("_pdf") ? await extractPdfLines(bytes) : [];
       const htmlLines = source.kind === "regulation_html" ? htmlToLines(bytes.toString("utf8")) : [];
       const htmlMarker = htmlLines.findIndex((line) => line.toLocaleUpperCase("pt-BR").includes("PARÂMETROS E COMPOSTOS PRESENTES NAS CORRENTES PRIMÁRIAS"));
+      debugInfo = {
+        contentType: response.headers.get("content-type"),
+        htmlLineCount: htmlLines.length,
+        htmlMarker,
+        htmlLineSample: source.kind === "regulation_html" ? htmlLines.slice(Math.max(0, htmlMarker - 3), htmlMarker + 90) : []
+      };
       const parsed = await parseSourceDocument(source.kind, bytes, sourceKey, source.fallback);
       const sequences = parsed.records.map((record) => record.sequence).filter(Number.isInteger);
       const withCas = parsed.records.filter((record) => record.casNumber).length;
@@ -85,9 +92,6 @@ export default async function handler(req, res) {
         duplicateCasCount: withCas - uniqueCas,
         noCasCount: parsed.records.length - withCas,
         pdfLinesNearMissing: debugLines,
-        contentType: response.headers.get("content-type"),
-        htmlLineCount: htmlLines.length,
-        htmlLineSample: source.kind === "regulation_html" ? htmlLines.slice(Math.max(0, htmlMarker - 3), htmlMarker + 90) : [],
         sha256: createHash("sha256").update(bytes).digest("hex"),
         sample: parsed.records.slice(0, 5).map((record) => ({
           sequence: record.sequence,
@@ -102,7 +106,7 @@ export default async function handler(req, res) {
         }))
       }, "no-store");
     } catch (error) {
-      return sendJson(res, 502, { error: String(error?.message || "Falha no teste do parser.").slice(0, 800) }, "no-store");
+      return sendJson(res, 502, { error: String(error?.message || "Falha no teste do parser.").slice(0, 800), ...debugInfo }, "no-store");
     }
   }
   if (req.method !== "POST") return methodNotAllowed(res, ["POST"]);
