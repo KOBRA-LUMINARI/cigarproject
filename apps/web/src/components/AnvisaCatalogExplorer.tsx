@@ -6,7 +6,8 @@ type ResponseData={sources:Source[];records:RecordItem[];pagination:{total:numbe
 
 const SOURCE_OPTIONS=[
  {key:"anvisa_additives",label:"Aditivos no Solicita",description:"Nomenclaturas de aditivos incluídas no sistema de peticionamento da ANVISA."},
- {key:"anvisa_rdc896",label:"Parâmetros da RDC 896",description:"Parâmetros e compostos que a norma estabelece para análise do tabaco e das correntes de fumaça."},\n {key:"anvisa_additive_regulation",label:"Regras para aditivos",description:"Contexto regulatório da ANVISA sobre restrições, exceções e decisões judiciais relacionadas a aditivos em produtos fumígenos."}
+ {key:"anvisa_rdc896",label:"Parâmetros da RDC 896",description:"Parâmetros e compostos que a norma estabelece para análise do tabaco e das correntes de fumaça."},
+ {key:"anvisa_additive_regulation",label:"Regras para aditivos",description:"Contexto regulatório da ANVISA sobre restrições, exceções e decisões judiciais relacionadas a aditivos em produtos fumígenos."}
 ];
 
 function dateLabel(value:string|null|undefined){
