@@ -163,6 +163,23 @@ function looksLikeProductStart(line, index, lines) {
   return PROCESS_RE.test(lines.slice(index + 1, index + 9).join(" "));
 }
 
+export function normalizeProductType(value) {
+  if (!value) return null;
+  const key = String(value).toLocaleLowerCase("pt-BR").replace(/\\s+/g, " ").trim();
+  const aliases = {
+    "cigarro com filtro": "Cigarro com filtro",
+    "cigarro kretec": "Cigarro Kretec",
+    "cigarro kretek": "Cigarro Kretek",
+    "charuto": "Charuto",
+    "cigarro de palha": "Cigarro de palha",
+    "fumo desfiado": "Fumo desfiado",
+    "fumo para narguile": "Fumo para narguilé",
+    "fumo para narguilé": "Fumo para narguilé",
+    "fumo para cachimbo": "Fumo para cachimbo"
+  };
+  return aliases[key] || String(value).trim();
+}
+
 function parseProducts(lines, sourceKey) {
   const records = [];
   let company = null;
@@ -190,15 +207,15 @@ function parseProducts(lines, sourceKey) {
     const typeMatch = line.match(PRODUCT_TYPE_RE);
     let name = line.replace(/^\s*\d{1,3}\.\s+/, "").trim();
     if (typeMatch) name = name.replace(typeMatch[0], "").trim();
-    name = name.replace(/\s*[–—-]\s*(?:embalagem|caixa|pacote|maço|box|saco).*$/i, "").trim();
-    name = name.replace(/^\d{1,3}[-.]\s*/, "").replace(/\s+/g, " ").trim();
+    name = name.replace(/\s*[–—-]\s*(?:embalagem|embalagens|caixa|caixas|pacote|pacotes|maço|box|saco).*$/i, "").trim();
+    name = name.replace(/\b\d{5}\.\d{4,6}\/\d{4}-\d{2}\b/g, "").replace(/^\d{1,3}[-.]\s*/, "").replace(/\s+/g, " ").replace(/[.\s]+$/g, "").trim();
     if (!name || name.length < 2) continue;
 
     const processNumbers = [...new Set(fullBlock.match(/\b\d{5}\.\d{4,6}\/\d{4}-\d{2}\b/g) || [])];
     const processNumber = processNumbers[0] || null;
     const packaging = block.filter((item) => /embalagem|caixa|pacote|maço|\bbox\b|unidades|saco para|gramas?/i.test(item)).join(" ").replace(/\s+/g, " ").trim();
     const notes = block.filter((item) => /recurso|indeferimento|decisão judicial|suspens|comercializad|publicada no DOU|publicada no D\.O\.U\./i.test(item)).join(" ").replace(/\s+/g, " ").trim();
-    const productType = typeMatch?.[1]?.trim() || (sourceKey === "anvisa_cigarettes" ? "cigarro (tipo não detalhado na linha)" : "produto fumígeno (tipo a confirmar)");
+    const productType = normalizeProductType(typeMatch?.[1]) || (sourceKey === "anvisa_cigarettes" ? "Cigarro (tipo não detalhado na linha)" : "Produto fumígeno (tipo a confirmar)");
     const recordKey = processNumber
       ? `process:${processNumber}:${slug(name)}`
       : `product:${slug(company)}:${slug(name)}`;
