@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -36,7 +37,17 @@ export async function extractPdfLines(bytes) {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const require = createRequire(import.meta.url);
   const pdfjsEntry = require.resolve("pdfjs-dist/legacy/build/pdf.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(join(dirname(pdfjsEntry), "pdf.worker.mjs")).href;
+  const workerCandidates = [
+    join(dirname(fileURLToPath(import.meta.url)), "pdf.worker.mjs"),
+    join(process.cwd(), "api/_lib/pdf.worker.mjs"),
+    join(process.cwd(), "apps/web/api/_lib/pdf.worker.mjs"),
+    join(dirname(pdfjsEntry), "pdf.worker.mjs")
+  ];
+  const workerPath = workerCandidates.find((candidate) => existsSync(candidate));
+  if (!workerPath) throw new Error("O worker do PDF.js não foi incluído no pacote serverless.");
+  const workerUrl = pathToFileURL(workerPath).href;
+  await import(workerUrl);
+  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   const document = await pdfjs.getDocument({
     data: new Uint8Array(bytes),
     useSystemFonts: true,
