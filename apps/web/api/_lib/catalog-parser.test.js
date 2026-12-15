@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePortugueseDate, diffCatalogRecords } from "./catalog-parser.js";
+import { parsePortugueseDate, parseSourceDocument, diffCatalogRecords } from "./catalog-parser.js";
 
 test("reads numeric ANVISA publication dates", () => {
   assert.equal(parsePortugueseDate("RELAÇÃO DE ADITIVOS (ATUALIZADA EM 19/10/2026)"), "2026-10-19");
@@ -30,4 +30,23 @@ test("computes added, removed, changed and unchanged catalogue records", () => {
     { added: diff.added, removed: diff.removed, changed: diff.changed, unchanged: diff.unchanged },
     { added: 1, removed: 1, changed: 1, unchanged: 1 }
   );
+});
+
+test("reads ANVISA page modification dates", () => {
+  assert.equal(parsePortugueseDate("Modificado em 04/02/2025 16:57"), "2025-02-04");
+});
+
+test("parses the additive regulation page as contextual evidence, not as a list of allowed substances", async () => {
+  const html = Buffer.from([
+    "<h1>Regulamentação</h1>",
+    "<p>Modificado em 04/02/2025 16:57</p>",
+    "<p>A Resolução RDC nº 14/2012 da Anvisa proibiu o uso da maioria dos aditivos em todos os produtos derivados do tabaco.</p>",
+    "<p>A IN 06/2013 definiu que 121 substâncias poderiam ser utilizadas durante o prazo de 12 meses, em caráter excepcional.</p>",
+    "<p>O julgamento do STF não teve efeito vinculante e existem decisões judiciais em instâncias inferiores.</p>"
+  ].join(" "), "utf8");
+  const parsed = await parseSourceDocument("regulation_context", html, "anvisa_additive_regulation", null);
+  assert.equal(parsed.sourceUpdatedAt, "2025-02-04");
+  assert.equal(parsed.records.length, 1);
+  assert.equal(parsed.records[0].recordType, "regulatory_context");
+  assert.match(parsed.records[0].excerpt, /121 substâncias/);
 });
