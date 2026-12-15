@@ -35,8 +35,13 @@ export default async function handler(req, res) {
         source: "ANVISA — Lista de Aditivos incluídos no Sistema Solicita",
         sourceUpdatedAt: parsed.sourceUpdatedAt,
         recordCount: parsed.records.length,
+        sequenceCount: new Set(parsed.records.map((record) => record.sequence)).size,
+        missingSequences: Array.from({ length: 1047 }, (_, index) => index + 1).filter((number) => !parsed.records.some((record) => record.sequence === number)),
+        duplicateCasCount: parsed.records.length - new Set(parsed.records.map((record) => record.casNumber).filter(Boolean)).size,
+        noCasCount: parsed.records.filter((record) => !record.casNumber).length,
         sha256: createHash("sha256").update(bytes).digest("hex"),
-        sample: parsed.records.slice(0, 5).map((record) => ({ name: record.name, casNumber: record.casNumber }))
+        first: parsed.records.slice(0, 3).map((record) => ({ sequence: record.sequence, name: record.name, casNumber: record.casNumber })),
+        last: parsed.records.slice(-5).map((record) => ({ sequence: record.sequence, name: record.name, casNumber: record.casNumber }))
       }, "no-store");
     } catch (error) {
       return sendJson(res, 502, { error: String(error?.message || "Falha no teste do parser.").slice(0, 800) }, "no-store");
