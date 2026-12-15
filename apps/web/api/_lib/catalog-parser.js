@@ -15,10 +15,10 @@ export function sha256(bytes) {
 
 export function parsePortugueseDate(text, fallback) {
   const upper = String(text).toLocaleUpperCase("pt-BR");
-  const prefix = "(?:ATUALIZADA|MODIFICADO|MODIFICADA)\\\\s+EM\\\\s+";
-  const numeric = upper.match(new RegExp(prefix + "(\\\\d{1,2})/(\\\\d{1,2})/(\\\\d{4})"));
+  const prefix = "(?:ATUALIZADA|MODIFICADO|MODIFICADA)\\s+EM\\s+";
+  const numeric = upper.match(new RegExp(prefix + "(\\d{1,2})/(\\d{1,2})/(\\d{4})"));
   if (numeric) return numeric[3] + "-" + numeric[2].padStart(2, "0") + "-" + numeric[1].padStart(2, "0");
-  const match = upper.match(new RegExp(prefix + "(\\\\d{1,2})\\\\s+DE\\\\s+([A-ZÇÃ]+)\\\\s+DE\\\\s+(\\\\d{4})"));
+  const match = upper.match(new RegExp(prefix + "(\\d{1,2})\\s+DE\\s+([A-ZÇÃ]+)\\s+DE\\s+(\\d{4})"));
   if (!match) return fallback || null;
   const month = MONTHS[match[2]];
   if (!month) return fallback || null;
@@ -240,8 +240,8 @@ function parseRegulationHtml(html) {
 
 function parseRegulatoryContext(html) {
   const lines = htmlToLines(html);
-  const relevant = lines.filter((line) => /RDC|IN\\s*06\\/2013|121\\s+substâncias|aditivos|proibi|exceç|liminar|decisão|STF|Supremo Tribunal Federal|grupo de trabalho/i.test(line));
-  const excerpt = relevant.join(" ").replace(/\\s+/g, " ").slice(0, 7000);
+  const relevant = lines.filter((line) => /RDC|IN\s*06\/2013|121\s+substâncias|aditivos|proibi|exceç|liminar|decisão|STF|Supremo Tribunal Federal|grupo de trabalho/i.test(line));
+  const excerpt = relevant.join(" ").replace(/\s+/g, " ").slice(0, 7000);
   if (!excerpt || excerpt.length < 100) {
     throw new Error("Não foi possível extrair o contexto regulatório da página oficial de aditivos.");
   }
