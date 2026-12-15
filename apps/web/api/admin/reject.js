@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     if (!result.length) return sendJson(res, 409, { error: "Esta importação não está aguardando revisão." });
     await sql`
       INSERT INTO admin_audit_log (actor,action,target_type,target_id,details)
-      VALUES (${session.username},'catalog.rejected','catalog_import',${runId},jsonb_build_object('reason',${reason}))
+      VALUES (${session.username},'catalog.rejected','catalog_import',${runId},jsonb_build_object('reason',${reason}::text))
     `;
     return sendJson(res, 200, { ok: true });
   } catch (error) {
