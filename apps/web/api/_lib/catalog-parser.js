@@ -165,7 +165,7 @@ function looksLikeProductStart(line, index, lines) {
 
 export function normalizeProductType(value) {
   if (!value) return null;
-  const key = String(value).toLocaleLowerCase("pt-BR").replace(/\\s+/g, " ").trim();
+  const key = String(value).toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim();
   const aliases = {
     "cigarro com filtro": "Cigarro com filtro",
     "cigarro kretec": "Cigarro Kretec",
