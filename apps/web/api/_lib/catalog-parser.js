@@ -91,7 +91,7 @@ export function parseAdditives(lines) {
     const name = (casMatch ? pending.value.slice(0, casMatch.index) : pending.value).replace(/\s+/g, " ").trim();
     if (name.length >= 2) {
       records.push({
-        recordKey: \`anvisa:additives:\${pending.number}\`,
+        recordKey: "anvisa:additives:" + pending.number,
         recordType: "additive_reference",
         name,
         casNumber: casMatch ? casMatch[0] : null,
