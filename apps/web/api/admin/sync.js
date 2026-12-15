@@ -68,7 +68,7 @@ export default async function handler(req, res) {
       }
       const pdfLines = source.kind.endsWith("_pdf") ? await extractPdfLines(bytes) : [];
       const htmlLines = source.kind === "regulation_html" ? htmlToLines(bytes.toString("utf8")) : [];
-      const htmlMarker = htmlLines.findIndex((line) => line.toLocaleUpperCase("pt-BR").includes("PARAM"));
+      const htmlMarker = htmlLines.findIndex((line) => line.toLocaleUpperCase("pt-BR").includes("PARÂMETROS E COMPOSTOS PRESENTES NAS CORRENTES PRIMÁRIAS"));
       const parsed = await parseSourceDocument(source.kind, bytes, sourceKey, source.fallback);
       const sequences = parsed.records.map((record) => record.sequence).filter(Number.isInteger);
       const withCas = parsed.records.filter((record) => record.casNumber).length;
