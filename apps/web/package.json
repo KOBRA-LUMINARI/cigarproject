@@ -8,7 +8,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "test:api": "node --test api/_lib/*.test.js"
+    "test:api": "node --test api/_lib/*.test.js",
+    "copy:pdf-worker": "node scripts/copy-pdf-worker.mjs",
+    "postinstall": "npm run copy:pdf-worker",
+    "prebuild": "npm run copy:pdf-worker"
   },
   "dependencies": {
     "react": "^19.1.0",
