@@ -40,7 +40,7 @@ export default async function handler(req, res) {
       sql`
         INSERT INTO admin_audit_log (actor,action,target_type,target_id,details)
         VALUES (${session.username},'catalog.published','catalog_source',${run.source_key},
-          jsonb_build_object('version',${version},'record_count',${records.length},'import_run_id',${run.id}))
+          jsonb_build_object('version',${version}::integer,'record_count',${records.length}::integer,'import_run_id',${run.id}::text))
       `
     ]);
     return sendJson(res, 200, { ok: true, sourceKey: run.source_key, version, recordCount: records.length });
