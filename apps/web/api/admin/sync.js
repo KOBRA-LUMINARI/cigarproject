@@ -31,7 +31,8 @@ export default async function handler(req, res) {
       }
       const pdfLines = await extractPdfLines(bytes);
       const parsed = await parseSourceDocument("additives_pdf", bytes, "anvisa_additives", "2026-10-19");
-      const debugLines = pdfLines.filter((line) => /95[0-4]\./.test(line)).slice(0, 20);
+      const debugIndex = pdfLines.findIndex((line) => /^952\./.test(line));
+      const debugLines = debugIndex >= 0 ? pdfLines.slice(Math.max(0, debugIndex - 6), debugIndex + 9).map((line, index) => ({ index: Math.max(0, debugIndex - 6) + index, line })) : [];
       return sendJson(res, 200, {
         ok: true,
         source: "ANVISA — Lista de Aditivos incluídos no Sistema Solicita",
