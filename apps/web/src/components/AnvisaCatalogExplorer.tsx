@@ -83,7 +83,7 @@ export default function AnvisaCatalogExplorer(){
   {loading&&<div className="anvisa-empty">Consultando a base brasileira…</div>}
   {!loading&&error&&<div className="anvisa-empty">{error}</div>}
   {!loading&&!error&&!isReady&&<div className="anvisa-empty">A primeira importação precisa ser feita no painel administrativo. Depois da revisão e publicação, os registros aparecerão aqui automaticamente.</div>}
-  {!loading&&!error&&isReady&&records.length===0&&<div className="anvisa-empty">Nenhum registro corresponde à pesquisa. Tente outro nome ou número CAS.</div>}
+  {!loading&&!error&&isReady&&visibleRecords.length===0&&<div className="anvisa-empty">Nenhum registro corresponde à pesquisa ou ao grupo selecionado.</div>}
   {!loading&&!error&&records.length>0&&<div className="anvisa-records">
    {records.map(record=><article className="anvisa-record" key={record.recordKey}>
     <strong>{record.name}</strong>
