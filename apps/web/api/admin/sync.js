@@ -73,7 +73,7 @@ export default async function handler(req, res) {
           await sql`
             INSERT INTO admin_audit_log (actor,action,target_type,target_id,details)
             VALUES ('preview-smoke','catalog.sync_previewed','catalog_import',${run.id},
-              jsonb_build_object('source_key',${source.source_key},'record_count',${parsed.records.length},'checksum',${checksum}))
+              jsonb_build_object('source_key',${source.source_key}::text,'record_count',${parsed.records.length}::integer,'checksum',${checksum}::text))
           `;
         }
         await sql`UPDATE catalog_sources SET last_checked_at=now(),latest_detected_at=${parsed.sourceUpdatedAt},updated_at=now() WHERE source_key=${source.source_key}`;
@@ -163,7 +163,7 @@ export default async function handler(req, res) {
     await sql`
       INSERT INTO admin_audit_log (actor,action,target_type,target_id,details)
       VALUES (${session.username},'catalog.sync_previewed','catalog_import',${run.id},
-        jsonb_build_object('source_key',${source.source_key},'record_count',${records.length},'checksum',${checksum}))
+        jsonb_build_object('source_key',${source.source_key}::text,'record_count',${records.length}::integer,'checksum',${checksum}::text))
     `;
     return sendJson(res, 200, {
       ok: true,
