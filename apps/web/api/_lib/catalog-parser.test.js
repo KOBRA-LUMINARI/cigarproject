@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePortugueseDate, parseSourceDocument, parseAdditives, diffCatalogRecords } from "./catalog-parser.js";
+import { parsePortugueseDate, parseSourceDocument, parseAdditives, parseRegulationHtml, diffCatalogRecords } from "./catalog-parser.js";
 
 test("reads numeric ANVISA publication dates", () => {
   assert.equal(parsePortugueseDate("RELAÇÃO DE ADITIVOS (ATUALIZADA EM 19/10/2026)"), "2026-10-19");
@@ -84,4 +84,22 @@ test("reconstructs additive names split around their CAS number in PDF text", ()
   assert.match(records[2].name, /RESINA ALQUÍDICA DE ÓLEO DE LINHAÇA/);
   assert.equal(records[1].casNumber, "68309-48-8");
   assert.equal(records[2].casNumber, "67700-81-6");
+});
+
+test("parses RDC 896 Annex I tables across the three regulatory sections", () => {
+  const html = [
+    "<h2>ANEXO I</h2>",
+    "<p>PARÂMETROS E COMPOSTOS PRESENTES NAS CORRENTES PRIMÁRIAS, SECUNDÁRIA E NO TABACO TOTAL</p>",
+    "<h3>I - Parâmetros e Compostos Presentes na Corrente Primária¹</h3>",
+    "<table><tr><th>Compostos</th><th>Unidade</th></tr><tr><td>1. Alcatrão² , ³</td><td>mg/unidade</td></tr></table>",
+    "<h3>II - Compostos Presentes na Corrente Secundária¹</h3>",
+    "<table><tr><td>1. Nicotina²</td><td>mg/unidade</td></tr></table>",
+    "<h3>III - Parâmetro e Compostos Presentes no Tabaco Total¹</h3>",
+    "<table><tr><td>1. Vanilina</td><td>ug/g de tabaco</td></tr></table>",
+    "<h2>ANEXO II</h2>"
+  ].join("");
+  const records = parseRegulationHtml(html);
+  assert.equal(records.length, 3);
+  assert.deepEqual(records.map(record => record.section), ["Corrente primária", "Corrente secundária", "Tabaco total"]);
+  assert.equal(records[0].name, "Alcatrão");
 });
