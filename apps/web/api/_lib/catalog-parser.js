@@ -26,6 +26,10 @@ export function parsePortugueseDate(text, fallback) {
 }
 
 export async function extractPdfLines(bytes) {
+  const canvas = await import("@napi-rs/canvas");
+  globalThis.DOMMatrix ||= canvas.DOMMatrix;
+  globalThis.ImageData ||= canvas.ImageData;
+  globalThis.Path2D ||= canvas.Path2D;
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const document = await pdfjs.getDocument({
     data: new Uint8Array(bytes),
