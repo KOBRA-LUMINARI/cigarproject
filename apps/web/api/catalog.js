@@ -7,7 +7,7 @@ export default async function handler(req, res) {
     const sql = getDb();
     const sourceKey = String(req.query.source || "");
     const query = String(req.query.q || "").trim().toLocaleLowerCase("pt-BR").slice(0, 120);
-    const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 40));
+    const limit = Math.max(1, Math.min(300, Number(req.query.limit) || 40));
     const offset = Math.max(0, Math.min(10000, Number(req.query.offset) || 0));
     const sources = await sql`
       SELECT s.source_key,s.label,s.source_kind,s.source_page_url,s.source_updated_at,
