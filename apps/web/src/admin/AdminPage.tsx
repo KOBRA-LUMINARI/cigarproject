@@ -7,6 +7,8 @@ type Dashboard={username:string;sources:Source[];recentRuns:Run[];totals:{source
 
 function dateLabel(value:string|null|undefined){
  if(!value)return "—";
+ const dateOnly=value.match(/^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.000)?Z)?$/);
+ if(dateOnly)return dateOnly[3]+"/"+dateOnly[2]+"/"+dateOnly[1];
  const date=new Date(value);
  return Number.isNaN(date.getTime())?String(value):date.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
 }
