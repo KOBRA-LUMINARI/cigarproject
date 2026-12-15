@@ -228,12 +228,33 @@ function parseProducts(lines, sourceKey) {
 function decodeHtml(value) {
   return String(value || "")
     .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&aacute;/gi, "á")
+    .replace(/&agrave;/gi, "à")
+    .replace(/&atilde;/gi, "ã")
+    .replace(/&acirc;/gi, "â")
+    .replace(/&eacute;/gi, "é")
+    .replace(/&ecirc;/gi, "ê")
+    .replace(/&iacute;/gi, "í")
+    .replace(/&oacute;/gi, "ó")
+    .replace(/&ocirc;/gi, "ô")
+    .replace(/&otilde;/gi, "õ")
+    .replace(/&uacute;/gi, "ú")
+    .replace(/&uuml;/gi, "ü")
+    .replace(/&ccedil;/gi, "ç")
+    .replace(/&ordm;/gi, "º")
+    .replace(/&ordf;/gi, "ª")
+    .replace(/&deg;/gi, "°")
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+}
+
+function normalizeText(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleUpperCase("pt-BR").replace(/\s+/g, " ").trim();
 }
 
 function htmlToLines(html) {
@@ -247,29 +268,43 @@ function htmlToLines(html) {
     .split(/\n+/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
 
-function parseRegulationHtml(html) {
-  const upper = html.toLocaleUpperCase("pt-BR");
-  const marker = upper.indexOf("PARÂMETROS E COMPOSTOS PRESENTES NAS CORRENTES PRIMÁRIAS");
-  const start = marker >= 0 ? upper.lastIndexOf("ANEXO I", marker) : -1;
-  const end = marker >= 0 ? upper.indexOf("ANEXO II", marker) : -1;
-  if (start < 0 || end < 0) throw new Error("Não foi possível localizar o Anexo I da RDC 896/2024.");
-  const lines = htmlToLines(html.slice(start, end));
+export function parseRegulationHtml(html) {
+  const lines = htmlToLines(html);
+  const marker = lines.findIndex((line) => normalizeText(line).includes("PARAMETROS E COMPOSTOS PRESENTES NAS CORRENTES PRIMARIAS"));
+  if (marker < 0) throw new Error("Não foi possível localizar o título do Anexo I da RDC 896/2024.");
+  let start = -1;
+  for (let index = marker; index >= 0; index -= 1) {
+    if (/^ANEXO I\b/.test(normalizeText(lines[index]))) {
+      start = index;
+      break;
+    }
+  }
+  let end = -1;
+  for (let index = marker + 1; index < lines.length; index += 1) {
+    if (/^ANEXO II\b/.test(normalizeText(lines[index]))) {
+      end = index;
+      break;
+    }
+  }
+  if (start < 0 || end < 0) throw new Error("Não foi possível delimitar o Anexo I da RDC 896/2024.");
   let section = "Corrente primária";
   const records = [];
-  for (const line of lines) {
-    if (/II\s*[-–—]\s*Compostos Presentes na Corrente Secundária/i.test(line)) section = "Corrente secundária";
-    else if (/III\s*[-–—]\s*Parâmetro e Compostos Presentes no Tabaco Total/i.test(line)) section = "Tabaco total";
-    else if (/I\s*[-–—]\s*Parâmetros e Compostos Presentes na Corrente Primária/i.test(line)) section = "Corrente primária";
+  for (const originalLine of lines.slice(start, end)) {
+    const normalized = normalizeText(originalLine);
+    if (/^II\s*[-–—]\s*COMPOSTOS PRESENTES NA CORRENTE SECUNDARIA/.test(normalized)) section = "Corrente secundária";
+    else if (/^III\s*[-–—]\s*PARAMETRO E COMPOSTOS PRESENTES NO TABACO TOTAL/.test(normalized)) section = "Tabaco total";
+    else if (/^I\s*[-–—]\s*PARAMETROS E COMPOSTOS PRESENTES NA CORRENTE PRIMARIA/.test(normalized)) section = "Corrente primária";
 
+    const line = originalLine.replace(/^\|/, "").replace(/\|$/, "").trim();
     const match = line.match(/^\s*(\d{1,3})\.\s*(.+?)\s*\|\s*(.+?)\s*$/);
     if (!match) continue;
     const sequence = Number(match[1]);
-    const name = match[2].replace(/[¹²³]+/g, "").replace(/\s+/g, " ").trim();
+    const name = match[2].replace(/[¹²³]+/g, "").replace(/\s*,\s*,/g, ",").replace(/\s+/g, " ").trim();
     const unit = match[3].trim();
     if (!name || !unit || !/(?:unidade|tabaco|mg\/|ug\/|ng\/|%)/i.test(unit)) continue;
     const sectionKey = slug(section);
     records.push({
-      recordKey: `rdc896:${sectionKey}:${sequence}`,
+      recordKey: "rdc896:" + sectionKey + ":" + sequence,
       recordType: "regulatory_analyte_reference",
       name,
       sequence,
