@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsePortugueseDate, parseSourceDocument, diffCatalogRecords } from "./catalog-parser.js";
+import { parsePortugueseDate, parseSourceDocument, parseAdditives, diffCatalogRecords } from "./catalog-parser.js";
 
 test("reads numeric ANVISA publication dates", () => {
   assert.equal(parsePortugueseDate("RELAÇÃO DE ADITIVOS (ATUALIZADA EM 19/10/2026)"), "2026-10-19");
@@ -49,4 +49,21 @@ test("parses the additive regulation page as contextual evidence, not as a list 
   assert.equal(parsed.records.length, 1);
   assert.equal(parsed.records[0].recordType, "regulatory_context");
   assert.match(parsed.records[0].excerpt, /121 substâncias/);
+});
+
+test("preserves consecutive additive entries merged into one PDF text line", () => {
+  const records = parseAdditives([
+    "951. PULEGONA 89-82-7 952. RESINA ALQUÍDICA DE LINHAÇA 68309-48-8 953. RESINA ALQUÍDICA DE SOJA 67700-81-6"
+  ]);
+  assert.deepEqual(records.map(record => record.sequence), [951, 952, 953]);
+  assert.equal(records.length, 3);
+});
+
+test("preserves distinct official additive rows even when CAS numbers repeat", () => {
+  const records = parseAdditives([
+    "1. SUBSTÂNCIA ALFA 123-45-6",
+    "2. SUBSTÂNCIA BETA 123-45-6"
+  ]);
+  assert.equal(records.length, 2);
+  assert.notEqual(records[0].recordKey, records[1].recordKey);
 });
