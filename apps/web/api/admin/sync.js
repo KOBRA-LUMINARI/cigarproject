@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { getDb } from "../_lib/db.js";
 import { requireAdmin } from "../_lib/auth.js";
-import { parseSourceDocument, diffCatalogRecords } from "../_lib/catalog-parser.js";
+import { parseSourceDocument, extractPdfLines, diffCatalogRecords } from "../_lib/catalog-parser.js";
 import { readBody, sameOrigin, sendJson, methodNotAllowed } from "../_lib/http.js";
 
 export const config = { maxDuration: 60 };
